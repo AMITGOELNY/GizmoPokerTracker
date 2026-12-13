@@ -21,6 +21,9 @@ class GizmoComposePlugin : Plugin<Project> {
             val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
             val compose = extensions.getByType<ComposeExtension>()
 
+            // Studio renders previews with the library's classpath, independently of androidApp.
+            dependencies.add("androidRuntimeClasspath", libs.findLibrary("compose-ui-tooling").get())
+
             extensions.configure<KotlinMultiplatformExtension> {
                 sourceSets.all {
                     languageSettings {
