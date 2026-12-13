@@ -47,7 +47,7 @@ kotest = "6.0.7"
 ktor = "3.6.2"
 
 # Server
-flyway = "11.19.0"
+flyway = "13.14.0"
 jooq = "3.20.10"
 logbackVersion = "1.4.11"
 jetbrainsKotlinJvm = "1.9.0"
