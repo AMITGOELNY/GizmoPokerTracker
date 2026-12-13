@@ -33,6 +33,7 @@ class SessionUseCaseImpl(
     override suspend fun getSessions(): ApiResponse<List<SessionData>, Exception> {
         return when (val sessions = sessionRepository.getSessions()) {
             is ApiResponse.Error -> sessions
+
             is ApiResponse.Success -> ApiResponse.Success(
                 sessions.body.toSessionData()
             )
@@ -40,12 +41,11 @@ class SessionUseCaseImpl(
     }
 }
 
-private fun List<Session>.toSessionData(): List<SessionData> =
-    map {
-        SessionData(
-            date = it.date,
-            startAmount = it.startAmount,
-            endAmount = it.endAmount,
-            venue = it.venue
-        )
-    }
+private fun List<Session>.toSessionData(): List<SessionData> = map {
+    SessionData(
+        date = it.date,
+        startAmount = it.startAmount,
+        endAmount = it.endAmount,
+        venue = it.venue
+    )
+}

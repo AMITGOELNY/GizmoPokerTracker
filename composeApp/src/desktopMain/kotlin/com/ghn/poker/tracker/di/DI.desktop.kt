@@ -41,5 +41,4 @@ internal actual val platformModule: Module = module {
     single<ObservableSettings>(named(DEFAULT_SETTINGS_NAME)) {
         PreferencesSettings(Preferences.userRoot())
     }
-
 }

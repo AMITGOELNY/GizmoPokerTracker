@@ -24,6 +24,7 @@ class RefreshTokenServiceImpl(
 
                 ApiCallResult.Success(TokenResponse(newAccessToken, newRefreshToken))
             }
+
             ApiCallResult.BadPassword,
             ApiCallResult.NotFound,
             ApiCallResult.Unauthorized -> ApiCallResult.Unauthorized

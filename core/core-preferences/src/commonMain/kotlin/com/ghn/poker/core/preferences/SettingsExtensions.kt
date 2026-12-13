@@ -25,8 +25,6 @@ private fun <T> createStateFlowNull(
     }
 }
 
-fun ObservableSettings.boolAsFlow(key: String, defaultValue: Boolean): StateFlow<Boolean> =
-    createStateFlow(key, defaultValue, ::getBoolean, ::addBooleanListener)
+fun ObservableSettings.boolAsFlow(key: String, defaultValue: Boolean): StateFlow<Boolean> = createStateFlow(key, defaultValue, ::getBoolean, ::addBooleanListener)
 
-fun ObservableSettings.stringAsFlow(key: String): StateFlow<String?> =
-    createStateFlowNull(key, ::getStringOrNull, ::addStringOrNullListener)
+fun ObservableSettings.stringAsFlow(key: String): StateFlow<String?> = createStateFlowNull(key, ::getStringOrNull, ::addStringOrNullListener)

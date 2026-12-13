@@ -11,6 +11,7 @@ class FeedUseCaseImpl(
     override suspend fun getFeed(): ApiResponse<List<FeedItem>, Exception> {
         return when (val result = feedRepository.getFeed()) {
             is ApiResponse.Error -> result
+
             is ApiResponse.Success -> {
                 ApiResponse.Success(
                     result.body.map {

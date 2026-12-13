@@ -187,6 +187,7 @@ private class TestSessionRepository(
     override suspend fun getSessions(): ApiResponse<List<Session>, Exception> {
         return when (val sessions = remoteDataSource.getSessions()) {
             is ApiResponse.Error -> sessions
+
             is ApiResponse.Success -> ApiResponse.Success(
                 sessions.body.map {
                     Session(

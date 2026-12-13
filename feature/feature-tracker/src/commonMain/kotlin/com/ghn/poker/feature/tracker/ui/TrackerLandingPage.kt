@@ -239,6 +239,7 @@ internal fun TrackerLandingPageContent(
                             sessionsState = sessionsState,
                             onRetry = onRetry
                         )
+
                         1 -> ComingSoonView()
                     }
 
@@ -517,7 +518,9 @@ private fun SessionListContent(
     ) { targetState ->
         when (targetState) {
             LoadableDataState.Empty -> EmptySessionsState()
+
             LoadableDataState.Error -> ErrorSessionsState(onRetry = onRetry)
+
             is LoadableDataState.Loaded -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -534,6 +537,7 @@ private fun SessionListContent(
                     }
                 }
             }
+
             LoadableDataState.Loading ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     GizmoLoadingIndicator()

@@ -8,3 +8,5 @@ ktlint_standard_trailing-comma-on-call-site = disabled
 ktlint_standard_trailing-comma-on-declaration-site = disabled
 ktlint_standard_no-line-break-before-assignment = enabled
 ktlint_standard_multiline-expression-wrapping = disabled
+# Keep explicit return blocks when adopting ktlint 1.8.
+ktlint_standard_function-expression-body = disabled
