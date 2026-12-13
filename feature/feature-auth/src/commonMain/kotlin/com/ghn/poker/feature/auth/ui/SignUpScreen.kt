@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.tooling.preview.Preview
+import com.ghn.poker.core.ui.preview.PHONE_HEIGHT
+import com.ghn.poker.core.ui.preview.PHONE_WIDTH
+import com.ghn.poker.core.ui.preview.PreviewDevices
 import com.ghn.poker.feature.auth.presentation.CreateAccountAction
 import com.ghn.poker.feature.auth.presentation.CreateAccountViewModel
 import org.koin.compose.koinInject
@@ -31,3 +35,19 @@ fun SignUpScreen(
         )
     }
 }
+
+@PreviewDevices
+@Composable
+private fun SignUpPreview() = AuthPreview(creating = true)
+
+@Preview(name = "Loading", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SignUpLoadingPreview() = AuthPreview(creating = true, form = FormPreviewState.LOADING)
+
+@Preview(name = "Missing password", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SignUpValidationPreview() = AuthPreview(creating = true, form = FormPreviewState.MISSING_PASSWORD)
+
+@Preview(name = "Error", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SignUpErrorPreview() = AuthPreview(creating = true, form = FormPreviewState.ERROR)
