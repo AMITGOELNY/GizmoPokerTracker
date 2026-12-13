@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,6 +19,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.ghn.poker.core.common.navigation.TabDestination
@@ -120,7 +121,7 @@ fun BottomNavigationBar(navState: AppNavigationState, visible: Boolean) {
         enter = slideInVertically(initialOffsetY = { it }),
         exit = slideOutVertically(targetOffsetY = { it }),
         content = {
-            NavigationBar {
+            NavigationBar(containerColor = Color(0xFF061412)) {
                 val currentDestination = navState.currentDestination
 
                 bottomNavTabs.forEach { tab ->
@@ -131,12 +132,14 @@ fun BottomNavigationBar(navState: AppNavigationState, visible: Boolean) {
                         }
                     }
                     NavigationBarItem(
-                        icon = { Icon(painterResource(tab.icon), contentDescription = tab.title) },
-                        label = null,
+                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                        label = { Text(tab.title) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onBackground,
-                            unselectedIconColor = MaterialTheme.colorScheme.onBackground,
-                            indicatorColor = MaterialTheme.colorScheme.primary,
+                            selectedIconColor = Color(0xFFF4D497),
+                            selectedTextColor = Color(0xFFF4D497),
+                            unselectedIconColor = Color(0xFFA2B5AF),
+                            unselectedTextColor = Color(0xFFA2B5AF),
+                            indicatorColor = Color(0x20F4D497),
                         ),
                         alwaysShowLabel = true,
                         selected = selected,
