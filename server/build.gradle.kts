@@ -36,12 +36,6 @@ repositories {
     mavenCentral()
 }
 
-sourceSets {
-    main {
-        kotlin.srcDir(buildDir.resolve("generated-src/jooq/$main"))
-    }
-}
-
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
@@ -78,6 +72,7 @@ dependencies {
     implementation(libs.bouncyCastle)
     implementation(libs.datetime)
     implementation(libs.flyway.core)
+    implementation(libs.jooq)
 
     jooqGenerator(libs.jdbc.sqlite)
     jooqGenerator(projects.server.jooqGenerator)
@@ -110,7 +105,8 @@ tasks.withType<Test> {
 jooq {
     version.set(libs.versions.jooq.get())
     configurations {
-        create("main") {
+        create("schema") {
+            generateSchemaSourceOnCompilation.set(false)
             jooqConfiguration.apply {
                 logging = Logging.DEBUG
                 jdbc.apply {
@@ -178,23 +174,32 @@ jooq {
     }
 }
 
-tasks.create<Copy>("movePojos") {
-    val pojosTree = fileTree(layout.buildDirectory.dir("generated-src/jooq/main")) {
-        include("**/models/**")
-    }
-    from(pojosTree)
-    into(rootProject.file("common/build/generated-src/jooq/main"))
-    doLast {
-        pojosTree.forEach { if (it.isFile) it.delete() }
-    }
-}
-
-tasks.getByName<JooqGenerate>("generateJooq") {
-    inputs.dir(migrationPath)
+// Keep jOOQ's output intact. Each consumer owns a separate, replaceable source tree.
+val generateSchema = tasks.named<JooqGenerate>("generateSchemaJooq") {
+    inputs.dir(migrationPath).withPathSensitivity(PathSensitivity.RELATIVE)
     allInputsDeclared.set(true)
     dependsOn("flywayMigrate")
-    doFirst { Thread.sleep(2000) }
-    finalizedBy("movePojos")
+}
+
+val generateSharedModels by tasks.registering(Sync::class) {
+    from(generateSchema)
+    include("**/common/models/**")
+    into(project(":common").layout.buildDirectory.dir("generated-src/jooq/main"))
+}
+
+val generateServerRecords by tasks.registering(Sync::class) {
+    from(generateSchema)
+    exclude("**/common/models/**")
+    into(layout.buildDirectory.dir("generated-src/jooq/main"))
+}
+
+kotlin.sourceSets.main {
+    kotlin.srcDir(generateServerRecords)
+}
+
+tasks.register("generateJooq") {
+    group = "jooq"
+    dependsOn(generateSharedModels, generateServerRecords)
 }
 
 tasks.getByName<JavaExec>("run") {
@@ -206,15 +211,4 @@ tasks.getByName<JavaExec>("run") {
     val localProperties = gradleLocalProperties(rootDir, providers)
     val secret = localProperties.getProperty("SECRET_JWT", "")
     environment("SECRET_JWT", secret ?: environment.getOrDefault("SECRET_JWT", ""))
-}
-
-tasks.matching {
-    it.name == "movePojos"
-}.configureEach {
-    dependsOn(":common:runKtlintFormatOverCommonMainSourceSet")
-    dependsOn(":common:runKtlintCheckOverCommonMainSourceSet")
-    dependsOn(":common:compileKotlinIosArm64")
-    dependsOn(":common:compileKotlinIosX64")
-    dependsOn(":common:compileCommonMainKotlinMetadata")
-    dependsOn(":common:compileKotlinIosSimulatorArm64")
 }
