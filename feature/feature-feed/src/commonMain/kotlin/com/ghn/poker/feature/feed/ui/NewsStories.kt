@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.ghn.poker.core.ui.components.Velvet.FeatureTitle
 import com.ghn.poker.core.ui.components.Velvet.Gold
 import com.ghn.poker.core.ui.components.Velvet.Hairline
 import com.ghn.poker.core.ui.components.Velvet.Inkwell
@@ -121,9 +121,7 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
                     StoryCredit(story)
                     Text(
                         story.title,
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 20.sp,
-                        lineHeight = 23.sp,
+                        style = FeatureTitle,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         color = Ivory
@@ -180,13 +178,21 @@ private fun StoryCredit(story: FeedItem) {
             Text(
                 story.site,
                 fontSize = 13.sp,
+                lineHeight = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Gold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Text(story.dateFormatted, color = Mist, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            story.dateFormatted,
+            color = Mist,
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

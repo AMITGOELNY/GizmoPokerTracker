@@ -15,7 +15,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -29,18 +28,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ghn.poker.core.preferences.NewsPreferences
 import com.ghn.poker.core.ui.components.GizmoLoadingIndicator
+import com.ghn.poker.core.ui.components.Velvet.ControlSize
+import com.ghn.poker.core.ui.components.Velvet.FeatureTitle
 import com.ghn.poker.core.ui.components.Velvet.Gold
 import com.ghn.poker.core.ui.components.Velvet.Inkwell
 import com.ghn.poker.core.ui.components.Velvet.Ivory
 import com.ghn.poker.core.ui.components.Velvet.Mist
 import com.ghn.poker.core.ui.components.VelvetHeader
+import com.ghn.poker.core.ui.components.VelvetSectionTitle
 import com.ghn.poker.core.ui.components.VelvetSurface
 import com.ghn.poker.feature.feed.presentation.FeedAction
 import com.ghn.poker.feature.feed.presentation.FeedState
@@ -72,7 +73,7 @@ private fun FeedScreenContent(
     onFeedItemClick: (String) -> Unit
 ) {
     VelvetSurface {
-        VelvetHeader(stringResource(Res.string.news_feed), maxFontSize = 28.sp)
+        VelvetHeader(stringResource(Res.string.news_feed))
         when (state.feed) {
             LoadableDataState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                 GizmoLoadingIndicator()
@@ -147,12 +148,9 @@ private fun NewsList(
             item { FeaturedStories(covers, onFeedItemClick) }
             if (stories.isNotEmpty()) {
                 item {
-                    Text(
+                    VelvetSectionTitle(
                         stringResource(Res.string.more_stories),
-                        Modifier.padding(start = 21.dp, top = 10.dp),
-                        fontFamily = FontFamily.Serif,
-                        color = Ivory,
-                        fontSize = 20.sp
+                        Modifier.padding(start = 20.dp, top = 12.dp)
                     )
                 }
             }
@@ -181,9 +179,10 @@ private fun FeedTabs(state: FeedState, onAction: (FeedAction) -> Unit) {
                     stringResource(title),
                     modifier = Modifier.weight(1f).clip(CircleShape).background(fill)
                         .selectable(active, role = Role.Tab) { onAction(FeedAction.OnTabItemClick(index)) }
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 10.dp),
                     fontWeight = FontWeight.SemiBold,
-                    autoSize = TextAutoSize.StepBased(10.sp, 16.sp),
+                    autoSize = ControlSize,
+                    lineHeight = 20.sp,
                     maxLines = 1,
                     color = if (active) Inkwell else Ivory,
                     textAlign = TextAlign.Center
@@ -211,13 +210,17 @@ private fun NewsMessage(title: String, message: String, action: String, onClick:
         Text(
             title,
             Modifier.padding(top = 24.dp),
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
+            style = FeatureTitle,
             color = Ivory,
-            fontFamily = FontFamily.Serif,
             textAlign = TextAlign.Center
         )
-        Text(message, Modifier.padding(vertical = 16.dp), color = Mist, textAlign = TextAlign.Center)
+        Text(
+            message,
+            Modifier.padding(vertical = 16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Mist,
+            textAlign = TextAlign.Center
+        )
         Button(
             onClick = onClick,
             shape = RoundedCornerShape(16.dp),

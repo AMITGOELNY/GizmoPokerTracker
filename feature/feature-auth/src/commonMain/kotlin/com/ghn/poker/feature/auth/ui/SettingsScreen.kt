@@ -36,18 +36,20 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ghn.poker.core.preferences.NewsPreferences
+import com.ghn.poker.core.ui.components.Velvet.ControlSize
+import com.ghn.poker.core.ui.components.Velvet.FeatureTitle
 import com.ghn.poker.core.ui.components.Velvet.Gold
 import com.ghn.poker.core.ui.components.Velvet.Hairline
 import com.ghn.poker.core.ui.components.Velvet.Inkwell
 import com.ghn.poker.core.ui.components.Velvet.Ivory
 import com.ghn.poker.core.ui.components.Velvet.Mist
 import com.ghn.poker.core.ui.components.VelvetHeader
+import com.ghn.poker.core.ui.components.VelvetSectionTitle
 import com.ghn.poker.core.ui.components.VelvetSurface
 import com.ghn.poker.core.ui.preview.SurfacePreview
 import gizmopoker.core.core_resources.generated.resources.velvet_chip_top
@@ -78,12 +80,13 @@ private fun SettingsScreenContent(compact: Boolean, onLayoutChange: (Boolean) ->
                 .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 24.dp)
         ) {
             AppearanceCard()
-            SectionTitle(stringResource(Res.string.settings_news_layout))
+            val sectionSpacing = Modifier.padding(top = 22.dp, bottom = 10.dp)
+            VelvetSectionTitle(stringResource(Res.string.settings_news_layout), sectionSpacing)
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LayoutOption(compact = false, selected = !compact) { onLayoutChange(false) }
                 LayoutOption(compact = true, selected = compact) { onLayoutChange(true) }
             }
-            SectionTitle(stringResource(Res.string.settings_app_info))
+            VelvetSectionTitle(stringResource(Res.string.settings_app_info), sectionSpacing)
             Column(Modifier.background(Inkwell, Panel).border(1.dp, Hairline, Panel).padding(horizontal = 18.dp)) {
                 InfoRow(Icons.Outlined.Info, stringResource(Res.string.settings_version), APP_VERSION)
                 HorizontalDivider(color = Hairline)
@@ -96,8 +99,8 @@ private fun SettingsScreenContent(compact: Boolean, onLayoutChange: (Boolean) ->
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.AutoMirrored.Filled.ExitToApp, null, Modifier.size(20.dp), tint = Gold)
-                Text(stringResource(Res.string.settings_sign_out), color = Gold, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.AutoMirrored.Filled.ExitToApp, null, Modifier.size(18.dp), tint = Gold)
+                Text(stringResource(Res.string.settings_sign_out), color = Gold, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -106,7 +109,7 @@ private fun SettingsScreenContent(compact: Boolean, onLayoutChange: (Boolean) ->
             onDismissRequest = { confirming = false },
             containerColor = Inkwell,
             title = {
-                Text(stringResource(Res.string.settings_confirm_sign_out), color = Ivory, fontFamily = FontFamily.Serif)
+                Text(stringResource(Res.string.settings_confirm_sign_out), color = Ivory, style = FeatureTitle)
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -147,7 +150,7 @@ private fun AppearanceCard() {
         Image(
             painterResource(CoreRes.drawable.velvet_chip_top),
             null,
-            Modifier.align(Alignment.CenterEnd).fillMaxWidth(.43f).aspectRatio(1f)
+            Modifier.align(Alignment.CenterEnd).fillMaxWidth(.38f).aspectRatio(1f)
                 .graphicsLayer {
                     rotationZ = 28f * (entrance.value - 1)
                     translationX = size.width * (.02f + .56f * (1 - entrance.value))
@@ -159,34 +162,24 @@ private fun AppearanceCard() {
                 stringResource(Res.string.settings_appearance).uppercase(),
                 color = Gold,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.7.sp,
-                fontSize = 12.sp
+                letterSpacing = 1.4.sp,
+                fontSize = 11.sp,
+                lineHeight = 15.sp
             )
             Text(
                 stringResource(Res.string.settings_theme),
-                Modifier.padding(top = 4.dp, bottom = 16.dp),
-                fontFamily = FontFamily.Serif,
-                autoSize = TextAutoSize.StepBased(14.sp, 29.sp),
+                Modifier.padding(top = 6.dp, bottom = 12.dp),
+                style = FeatureTitle,
+                autoSize = TextAutoSize.StepBased(14.sp, FeatureTitle.fontSize),
                 maxLines = 1,
                 color = Ivory
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Default.DarkMode, null, Modifier.size(16.dp), tint = Gold)
-                Text(stringResource(Res.string.settings_dark_mode), color = Mist, fontSize = 15.sp)
+                Icon(Icons.Default.DarkMode, null, Modifier.size(15.dp), tint = Gold)
+                Text(stringResource(Res.string.settings_dark_mode), color = Mist, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
-}
-
-@Composable
-private fun SectionTitle(title: String) {
-    Text(
-        title,
-        Modifier.padding(top = 22.dp, bottom = 12.dp),
-        fontFamily = FontFamily.Serif,
-        fontSize = 22.sp,
-        color = Ivory
-    )
 }
 
 @Composable
@@ -228,8 +221,9 @@ private fun RowScope.LayoutOption(compact: Boolean, selected: Boolean, onClick: 
             Text(
                 stringResource(if (compact) Res.string.settings_compact else Res.string.settings_visual),
                 Modifier.weight(1f),
-                autoSize = TextAutoSize.StepBased(10.sp, 16.sp),
+                autoSize = ControlSize,
                 maxLines = 1,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Ivory
             )
@@ -247,9 +241,9 @@ private fun RowScope.LayoutOption(compact: Boolean, selected: Boolean, onClick: 
 @Composable
 private fun InfoRow(icon: ImageVector, title: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(20.dp), tint = Gold)
-        Text(title, Modifier.weight(1f).padding(horizontal = 12.dp), color = Ivory)
-        Text(value, fontWeight = FontWeight.SemiBold, color = Mist)
+        Icon(icon, null, Modifier.size(18.dp), tint = Gold)
+        Text(title, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyMedium, color = Ivory)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Mist)
     }
 }
 

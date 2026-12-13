@@ -16,8 +16,9 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gizmopoker.core.core_resources.generated.resources.Res
@@ -34,6 +35,9 @@ object Velvet {
     val Mist = Color(0xFFB2C7BF)
     val Inkwell = Color(0xFF071B19)
     val Hairline = Color(0x20F4D497)
+
+    val FeatureTitle = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 24.sp)
+    val ControlSize = TextAutoSize.StepBased(12.sp, 15.sp)
 }
 
 @Composable
@@ -62,7 +66,7 @@ fun VelvetSurface(centerGlow: Boolean = false, content: @Composable ColumnScope.
 }
 
 @Composable
-fun VelvetHeader(title: String, maxFontSize: TextUnit = 34.sp) {
+fun VelvetHeader(title: String) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -73,7 +77,7 @@ fun VelvetHeader(title: String, maxFontSize: TextUnit = 34.sp) {
             Modifier.weight(1f).semantics { heading() },
             color = Velvet.Ivory,
             fontFamily = FontFamily.Serif,
-            autoSize = TextAutoSize.StepBased(17.sp, maxFontSize),
+            autoSize = TextAutoSize.StepBased(17.sp, 22.sp),
             maxLines = 1
         )
         Image(
@@ -82,4 +86,17 @@ fun VelvetHeader(title: String, maxFontSize: TextUnit = 34.sp) {
             Modifier.width(90.dp).aspectRatio(2.54f)
         )
     }
+}
+
+@Composable
+fun VelvetSectionTitle(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title,
+        modifier.semantics { heading() },
+        color = Velvet.Ivory,
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 22.sp
+    )
 }
