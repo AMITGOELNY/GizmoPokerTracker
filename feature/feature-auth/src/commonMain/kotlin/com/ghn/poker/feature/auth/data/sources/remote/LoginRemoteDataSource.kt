@@ -7,7 +7,6 @@ import com.ghn.poker.core.network.safeRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import org.koin.core.annotation.Single
 
 interface LoginRemoteDataSource {
     suspend fun login(username: String, password: String): ApiResponse<TokenResponse, Exception>
@@ -17,7 +16,6 @@ interface LoginRemoteDataSource {
     suspend fun logout(): ApiResponse<Unit, Exception>
 }
 
-@Single([LoginRemoteDataSource::class])
 internal class LoginRemoteDataSourceImpl(
     private val apiClient: GizmoApiClient
 ) : LoginRemoteDataSource {

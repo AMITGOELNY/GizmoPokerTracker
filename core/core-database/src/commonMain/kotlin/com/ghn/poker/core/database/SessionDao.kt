@@ -1,9 +1,7 @@
 package com.ghn.poker.core.database
 
-import org.koin.core.annotation.Single
 import session.Session
 
-@Single([SessionDao::class])
 class SessionDao(databaseProvider: DatabaseProvider) {
     private val dbRef = databaseProvider.database
 

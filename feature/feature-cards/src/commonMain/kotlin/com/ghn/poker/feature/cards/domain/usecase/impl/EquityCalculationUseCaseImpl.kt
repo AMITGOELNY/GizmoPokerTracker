@@ -5,9 +5,7 @@ import com.ghn.gizmodb.common.models.EvaluatorResponse
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.cards.domain.repository.HandEvaluatorRepository
 import com.ghn.poker.feature.cards.domain.usecase.EquityCalculationUseCase
-import org.koin.core.annotation.Factory
 
-@Factory([EquityCalculationUseCase::class])
 internal class EquityCalculationUseCaseImpl(
     private val evaluatorRepository: HandEvaluatorRepository
 ) : EquityCalculationUseCase {

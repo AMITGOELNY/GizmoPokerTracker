@@ -4,9 +4,7 @@ import co.touchlab.kermit.Logger
 import com.ghn.poker.core.common.presentation.MviViewModel
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.auth.domain.usecase.LoginUseCase
-import org.koin.android.annotation.KoinViewModel
 
-@KoinViewModel
 class LoginViewModel(
     private val loginUseCase: LoginUseCase
 ) : MviViewModel<LoginState, LoginAction, LoginEffect>() {

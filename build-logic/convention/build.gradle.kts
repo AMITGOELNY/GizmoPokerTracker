@@ -22,7 +22,6 @@ dependencies {
     compileOnly(libs.plugins.android.application.toDep())
     compileOnly(libs.plugins.jetbrainsCompose.toDep())
     compileOnly(libs.plugins.compose.compiler.toDep())
-    compileOnly(libs.plugins.ksp.toDep())
     compileOnly(libs.plugins.serialization.toDep())
 }
 
@@ -39,10 +38,6 @@ gradlePlugin {
         register("compose") {
             id = "gizmo.compose"
             implementationClass = "GizmoComposePlugin"
-        }
-        register("koinKsp") {
-            id = "gizmo.koin.ksp"
-            implementationClass = "GizmoKoinKspPlugin"
         }
         register("feature") {
             id = "gizmo.feature"

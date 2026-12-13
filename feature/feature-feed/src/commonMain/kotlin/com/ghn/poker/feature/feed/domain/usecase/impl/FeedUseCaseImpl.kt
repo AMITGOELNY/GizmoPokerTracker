@@ -4,9 +4,7 @@ import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.feed.domain.model.FeedItem
 import com.ghn.poker.feature.feed.domain.repository.FeedRepository
 import com.ghn.poker.feature.feed.domain.usecase.FeedUseCase
-import org.koin.core.annotation.Factory
 
-@Factory([FeedUseCase::class])
 class FeedUseCaseImpl(
     private val feedRepository: FeedRepository
 ) : FeedUseCase {

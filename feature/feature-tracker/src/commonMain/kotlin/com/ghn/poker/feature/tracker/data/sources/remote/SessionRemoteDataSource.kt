@@ -8,14 +8,12 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import org.koin.core.annotation.Single
 
 interface SessionRemoteDataSource {
     suspend fun getSessions(): ApiResponse<List<SessionDTO>, Exception>
     suspend fun createSession(session: SessionDTO): ApiResponse<Unit, Exception>
 }
 
-@Single([SessionRemoteDataSource::class])
 internal class SessionRemoteDataSourceImpl(
     private val apiClient: GizmoApiClient
 ) : SessionRemoteDataSource {

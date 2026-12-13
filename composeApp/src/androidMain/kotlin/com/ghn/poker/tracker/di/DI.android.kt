@@ -10,6 +10,7 @@ import com.ghn.poker.core.preferences.DEFAULT_SETTINGS_NAME
 import com.ghn.poker.core.preferences.ENCRYPTED_SETTINGS_NAME
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.SharedPreferencesSettings
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -19,7 +20,7 @@ private const val DB_NAME = "GizmoPokerDb"
 
 internal actual val platformModule: Module = module {
     single<SqlDriver> { AndroidSqliteDriver(GizmoPokerDb.Schema, get(), DB_NAME) }
-    single {
+    single<HttpClientEngine> {
         OkHttp.create {
 //            preconfigured = okHttpClient
             config { retryOnConnectionFailure(true) }

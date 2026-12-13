@@ -11,10 +11,8 @@ import com.ghn.poker.feature.tracker.data.sources.remote.SessionRemoteDataSource
 import com.ghn.poker.feature.tracker.domain.model.Session
 import com.ghn.poker.feature.tracker.domain.repository.SessionRepository
 import kotlinx.datetime.LocalDateTime
-import org.koin.core.annotation.Single
 import session.Session as DbSession
 
-@Single([SessionRepository::class])
 class SessionRepositoryImpl(
     private val dao: SessionDao,
     private val remoteDataSource: SessionRemoteDataSource

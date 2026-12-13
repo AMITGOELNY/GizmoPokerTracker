@@ -4,9 +4,7 @@ import co.touchlab.kermit.Logger
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.auth.data.sources.remote.LoginRemoteDataSource
 import com.ghn.poker.feature.auth.domain.repository.LoginRepository
-import org.koin.core.annotation.Single
 
-@Single([LoginRepository::class])
 class LoginRepositoryImpl(
     private val remoteDataSource: LoginRemoteDataSource
 ) : LoginRepository {

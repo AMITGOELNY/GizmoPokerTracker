@@ -1,11 +1,9 @@
 package com.ghn.poker.core.database
 
 import app.cash.sqldelight.db.SqlDriver
-import org.koin.core.annotation.Single
 
 internal const val DB_NAME = "GizmoPokerDb"
 
-@Single([DatabaseProvider::class])
 class DatabaseProvider(sqlDriver: SqlDriver) {
     val database: GizmoPokerDb = GizmoPokerDb(driver = sqlDriver)
 }

@@ -1,6 +1,5 @@
 plugins {
     id("gizmo.kmp.library")
-    id("gizmo.koin.ksp")
     alias(libs.plugins.serialization)
 }
 
