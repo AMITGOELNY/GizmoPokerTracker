@@ -160,6 +160,7 @@ kotlin {
         getByName("desktopMain").dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.jvm.sqldelight.driver)
+            implementation(libs.jdbc.sqlite)
             implementation(libs.ktor.client.okhttp)
 
             implementation(libs.coroutines.swing)
