@@ -2,7 +2,6 @@ package com.ghn.poker.feature.auth.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.touchlab.kermit.Logger
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.auth.domain.usecase.CreateAccountUseCase
 import kotlinx.coroutines.channels.Channel
@@ -31,7 +30,6 @@ class CreateAccountViewModel(
     init {
         viewModelScope.launch {
             actions.collect { action ->
-                Logger.d("CreateAccountViewModel") { "Action: $action" }
                 handleAction(action)
             }
         }
@@ -43,22 +41,20 @@ class CreateAccountViewModel(
 
     private suspend fun handleAction(action: CreateAccountAction) {
         when (action) {
-            is CreateAccountAction.OnUsernameChange -> state.update { it.copy(username = action.username) }
-            is CreateAccountAction.OnPasswordChange -> state.update { it.copy(password = action.password) }
+            is CreateAccountAction.OnUsernameChange -> state.update { it.copy(username = action.username, failed = false) }
+            is CreateAccountAction.OnPasswordChange -> state.update { it.copy(password = action.password, failed = false) }
             CreateAccountAction.OnSubmit -> onSubmit()
         }
     }
 
     private suspend fun onSubmit() {
-        Logger.d {
-            "login with username: ${state.value.username}, password: ${state.value.password}"
-        }
-        state.update { it.copy(authenticating = true) }
+        if (state.value.username.isBlank() || state.value.password.isEmpty()) return
+        state.update { it.copy(authenticating = true, failed = false) }
 
         val (username, password) = state.value
-        when (val result = createAccountUseCase.create(username, password)) {
+        when (createAccountUseCase.create(username, password)) {
             is ApiResponse.Error -> {
-                state.update { it.copy(authenticating = false) }
+                state.update { it.copy(authenticating = false, failed = true) }
             }
 
             is ApiResponse.Success -> {
@@ -73,6 +69,7 @@ data class CreateAccountState(
     val username: String = "",
     val password: String = "",
     val authenticating: Boolean = false,
+    val failed: Boolean = false,
 )
 
 sealed interface CreateAccountAction {

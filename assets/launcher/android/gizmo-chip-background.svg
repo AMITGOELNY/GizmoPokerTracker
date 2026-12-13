@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 1024 1024">
+  <title>GizmoPoker — Gizmo Chip background</title>
+  <defs>
+    <linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="294" y1="222.67" x2="696.67" y2="805.33">
+      <stop offset="0" stop-color="#FFF0A4"/>
+      <stop offset="0.46" stop-color="#F9D06B"/>
+      <stop offset="1" stop-color="#D6992B"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ground)" fill-rule="evenodd" d="M0 0H1024V1024H0Z"/>
+</svg>

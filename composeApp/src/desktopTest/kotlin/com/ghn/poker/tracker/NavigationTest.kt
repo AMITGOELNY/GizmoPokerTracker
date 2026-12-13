@@ -1,9 +1,9 @@
 package com.ghn.poker.tracker
 
 import androidx.compose.runtime.mutableStateListOf
+import com.ghn.poker.feature.auth.navigation.CreateAccount
 import com.ghn.poker.feature.auth.navigation.Login
 import com.ghn.poker.feature.auth.navigation.SettingsHome
-import com.ghn.poker.feature.auth.navigation.Welcome
 import com.ghn.poker.feature.cards.navigation.CardsHome
 import com.ghn.poker.feature.feed.navigation.FeedHome
 import com.ghn.poker.feature.feed.navigation.WebView
@@ -18,9 +18,11 @@ import kotlin.test.assertTrue
 class NavigationTest {
     @Test
     fun tabsReplaceTheRootAndNestedRoutesPopWithoutLosingIt() {
-        val state = AppNavigationState(mutableStateListOf(Welcome))
-        state.navigate(Login)
+        val state = AppNavigationState(mutableStateListOf(Login))
+        state.navigate(CreateAccount)
         assertTrue(state.popBackStack())
+        assertEquals(Login, state.backStack.single())
+        assertFalse(state.popBackStack())
         assertFalse(state.shouldShowBottomBar())
         state.navigateAndClearBackStack(TrackerHome)
         state.navigate(SessionInsert)
@@ -38,7 +40,7 @@ class NavigationTest {
                 assertEquals(FeedHome, state.backStack.single())
             }
         }
-        state.navigateAndClearBackStack(Welcome)
-        assertEquals(Welcome, state.backStack.single())
+        state.navigateAndClearBackStack(Login)
+        assertEquals(Login, state.backStack.single())
     }
 }

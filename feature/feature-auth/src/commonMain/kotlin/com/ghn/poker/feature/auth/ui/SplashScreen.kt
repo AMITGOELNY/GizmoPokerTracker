@@ -1,369 +1,282 @@
 package com.ghn.poker.feature.auth.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import gizmopoker.core.core_resources.generated.resources.Res
+import androidx.compose.ui.util.lerp
 import gizmopoker.core.core_resources.generated.resources.app_name
-import gizmopoker.core.core_resources.generated.resources.ic_clubs
-import gizmopoker.core.core_resources.generated.resources.ic_diamond
-import gizmopoker.core.core_resources.generated.resources.ic_hearts
-import gizmopoker.core.core_resources.generated.resources.ic_spades
-import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.painterResource
+import gizmopoker.feature.feature_auth.generated.resources.Res
+import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_base
+import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_middle
+import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_top
+import gizmopoker.feature.feature_auth.generated.resources.velvet_felt
+import gizmopoker.feature.feature_auth.generated.resources.velvet_wordmark
+import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.random.Random
+import gizmopoker.core.core_resources.generated.resources.Res as CoreRes
 
-// Color palette
-private val Gold = Color(0xFFFFD700)
-private val DarkGold = Color(0xFFC5A572)
-private val Black = Color(0xFF000000)
-private val Charcoal = Color(0xFF1a1a1a)
-private val White = Color(0xFFFFFFFF)
+internal val Champagne = Color(0xFFECC889)
+internal const val LIFT_START = 1220
+internal const val LIFT_END = 2040
+internal const val FORM_START = LIFT_END - 260
+internal const val ROW_STAGGER = 44
+internal const val ROW_DURATION = 320
+internal const val LAUNCH_END = FORM_START + 5f * ROW_STAGGER + ROW_DURATION
 
+// Pause on the complete lockup until the session check resolves. On a warm return
+// from registration or sign-out we start at the final frame.
 @Composable
-fun SplashScreen(onSplashScreenFinished: () -> Unit) {
-    var animationStarted by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        animationStarted = true
-        delay(2000) // Total duration
-        onSplashScreenFinished()
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets(0, 0, 0, 0)),
-        contentAlignment = Alignment.Center
-    ) {
-        // Layer 1: Animated gradient background
-        AnimatedGradientBackground(animationStarted)
-
-        // Layer 2: Particle system
-        GoldenParticles(animationStarted)
-
-        // Layer 3: Card dealing animation
-        DealingCards(animationStarted)
-
-        // Layer 4: Logo text reveal
-        LogoTextReveal(animationStarted)
-    }
-}
-
-@Composable
-private fun AnimatedGradientBackground(started: Boolean) {
-    val infiniteTransition = rememberInfiniteTransition(label = "gradient")
-
-    val gradientOffset by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "gradient offset"
-    )
-
-    val alpha by animateFloatAsState(
-        targetValue = if (started) 1f else 0f,
-        animationSpec = tween(300),
-        label = "background alpha"
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .alpha(alpha)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(
-                        Charcoal,
-                        Black,
-                        Black
-                    ),
-                    center = Offset(
-                        x = 0.5f + gradientOffset * 0.1f,
-                        y = 0.5f + gradientOffset * 0.1f
-                    )
-                )
-            )
-    )
-}
-
-data class Particle(
-    val x: Float,
-    val y: Float,
-    val size: Float,
-    val alpha: Float,
-    val speedX: Float,
-    val speedY: Float,
-    val phase: Float
-)
-
-@Composable
-private fun GoldenParticles(started: Boolean) {
-    val particles = remember {
-        List(40) {
-            Particle(
-                x = Random.nextFloat(),
-                y = Random.nextFloat(),
-                size = Random.nextFloat() * 3f + 1f,
-                alpha = Random.nextFloat() * 0.6f + 0.3f,
-                speedX = (Random.nextFloat() - 0.5f) * 0.02f,
-                speedY = (Random.nextFloat() - 0.5f) * 0.02f,
-                phase = Random.nextFloat() * 360f
-            )
+internal fun rememberLaunchTime(launching: Boolean, onSplashFinished: () -> Unit): State<Float> {
+    val clock = remember { Animatable(if (launching) 0f else LAUNCH_END) }
+    val onFinished = rememberUpdatedState(onSplashFinished)
+    LaunchedEffect(launching) {
+        val end = if (launching) LIFT_START.toFloat() else LAUNCH_END
+        if (clock.value < end) {
+            clock.animateTo(end, tween((end - clock.value).toInt(), easing = LinearEasing))
         }
+        if (launching) onFinished.value()
     }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "particles")
-    val time by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "particle time"
-    )
-
-    val particleAlpha by animateFloatAsState(
-        targetValue = if (started) 1f else 0f,
-        animationSpec = tween(600, delayMillis = 200),
-        label = "particle alpha"
-    )
-
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        particles.forEach { particle ->
-            val offsetX = sin((time + particle.phase) * 0.017f) * 20f
-            val offsetY = sin((time + particle.phase + 90f) * 0.013f) * 15f
-
-            drawCircle(
-                color = Gold,
-                radius = particle.size,
-                center = Offset(
-                    x = size.width * particle.x + offsetX,
-                    y = size.height * particle.y + offsetY
-                ),
-                alpha = particle.alpha * particleAlpha
-            )
-        }
-    }
+    return clock.asState()
 }
 
-private data class SplashCardData(
-    val icon: org.jetbrains.compose.resources.DrawableResource,
-    val delay: Int
-)
+internal fun Float.between(start: Int, end: Int) = ((this - start) / (end - start)).coerceIn(0f, 1f)
 
-@Composable
-private fun DealingCards(started: Boolean) {
-    val cards = listOf(
-        SplashCardData(Res.drawable.ic_spades, 0),
-        SplashCardData(Res.drawable.ic_hearts, 150),
-        SplashCardData(Res.drawable.ic_clubs, 300),
-        SplashCardData(Res.drawable.ic_diamond, 450)
-    )
+internal fun Float.easeOut(): Float {
+    val remaining = 1f - this
+    return 1f - remaining * remaining * remaining * remaining
+}
 
-    val positions = listOf(
-        Offset(-0.3f, -0.3f),
-        Offset(0.3f, -0.3f),
-        Offset(-0.3f, 0.3f),
-        Offset(0.3f, 0.3f)
-    )
-
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        cards.forEachIndexed { index, cardData ->
-            AnimatedCard(
-                icon = cardData.icon,
-                started = started,
-                delayMillis = cardData.delay + 300,
-                targetPosition = positions[index],
-                rotation = (index - 1.5f) * 15f
-            )
-        }
-    }
+// Zero velocity and acceleration at both ends, with no change of curve mid-lift.
+internal fun Float.liftProgress(): Float {
+    val u = between(LIFT_START, LIFT_END).toDouble()
+    return (u * u * u * (10 + u * (6 * u - 15))).toFloat()
 }
 
 @Composable
-private fun AnimatedCard(
-    icon: org.jetbrains.compose.resources.DrawableResource,
-    started: Boolean,
-    delayMillis: Int,
-    targetPosition: Offset,
-    rotation: Float
-) {
-    val scale by animateFloatAsState(
-        targetValue = if (started) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = 600,
-            delayMillis = delayMillis,
-            easing = FastOutSlowInEasing
-        ),
-        label = "card scale"
-    )
-
-    val offsetX by animateFloatAsState(
-        targetValue = if (started) targetPosition.x else 0f,
-        animationSpec = tween(
-            durationMillis = 600,
-            delayMillis = delayMillis,
-            easing = FastOutSlowInEasing
-        ),
-        label = "card offsetX"
-    )
-
-    val offsetY by animateFloatAsState(
-        targetValue = if (started) targetPosition.y else 0f,
-        animationSpec = tween(
-            durationMillis = 600,
-            delayMillis = delayMillis,
-            easing = FastOutSlowInEasing
-        ),
-        label = "card offsetY"
-    )
-
-    val cardRotation by animateFloatAsState(
-        targetValue = if (started) rotation else 0f,
-        animationSpec = tween(
-            durationMillis = 600,
-            delayMillis = delayMillis,
-            easing = FastOutSlowInEasing
-        ),
-        label = "card rotation"
-    )
-
-    Icon(
-        painter = painterResource(icon),
-        contentDescription = null,
-        modifier = Modifier
-            .size(60.dp)
-            .offset(x = (offsetX * 100).dp, y = (offsetY * 100).dp)
-            .scale(scale * 0.6f)
-            .rotate(cardRotation)
-            .alpha(scale * 0.3f),
-        tint = DarkGold
-    )
-}
-
-@Composable
-private fun LogoTextReveal(started: Boolean) {
-    val text = stringResource(Res.string.app_name)
-
-    // Overall text scale with pulse
-    val textScale by animateFloatAsState(
-        targetValue = if (started) 1f else 0.75f,
-        animationSpec = tween(
-            durationMillis = 800,
-            delayMillis = 600,
-            easing = FastOutSlowInEasing
-        ),
-        label = "text scale"
-    )
-
-    // Pulse effect at the end
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val pulse by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-            initialStartOffset = StartOffset(1500)
-        ),
-        label = "pulse"
-    )
-
-    // Shimmer effect
-    val shimmerOffset by infiniteTransition.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-            initialStartOffset = StartOffset(800)
-        ),
-        label = "shimmer"
-    )
-
-    val textAlpha by animateFloatAsState(
-        targetValue = if (started) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = 600,
-            delayMillis = 600
-        ),
-        label = "text alpha"
-    )
-
+internal fun VelvetBackground() {
+    val felt = imageResource(Res.drawable.velvet_felt)
+    val keyboard = WindowInsets.ime
     Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 4.sp,
-            color = White,
-            modifier = Modifier
-                .graphicsLayer {
-                    scaleX = textScale * if (started) pulse else 1f
-                    scaleY = textScale * if (started) pulse else 1f
-                    alpha = textAlpha
-                }
-        )
-
-        // Gold shimmer overlay
-        if (started) {
-            Text(
-                text = text,
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 4.sp,
-                color = Gold,
-                modifier = Modifier
-                    .graphicsLayer {
-                        scaleX = textScale * pulse
-                        scaleY = textScale * pulse
-                        alpha = ((shimmerOffset + 1f) / 2f).coerceIn(0f, 0.6f)
+        Modifier.fillMaxSize().drawWithCache {
+            val unit = minOf(size.width / 390f, size.height / 650f, 1.35.dp.toPx())
+            val glow = Brush.radialGradient(
+                listOf(Color(0xFF11634F), Color(0xFF084539), Color(0xFF05312A), Color(0xFF031E1C), Color(0xFF021614)),
+                center = Offset(size.width / 2 - 26 * unit, 117 * unit),
+                radius = 640 * unit
+            )
+            val shade = Brush.verticalGradient(listOf(Color.Transparent, Color(0xA1000B09)), startY = size.height * .45f)
+            val grain = ShaderBrush(ImageShader(felt, TileMode.Repeated, TileMode.Repeated))
+            val dotted = Stroke(1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 6f)))
+            val center = Offset(0f, -87f)
+            onDrawBehind {
+                drawRect(glow)
+                drawRect(shade)
+                drawRect(grain, alpha = .048f)
+                // Keep the gold rules above the wordmark when the keyboard compresses the header.
+                val available = size.height - keyboard.getBottom(this)
+                val lift = (400.dp.toPx() + 350 * unit - available).coerceAtLeast(0f)
+                translate(size.width / 2, -lift) {
+                    scale(unit, pivot = Offset.Zero) {
+                        drawCircle(Champagne, 328f, center, alpha = .35f, style = Stroke(.75f))
+                        drawCircle(Champagne, 334f, center, alpha = .45f, style = Stroke(1.5f))
+                        drawCircle(Champagne, 339f, center, alpha = .22f, style = Stroke(.7f))
+                        drawCircle(Champagne, 358f, center, alpha = .22f, style = dotted)
+                        for (i in -4..4) {
+                            val a = i * .24f
+                            drawStar(334 * sin(a), 334 * cos(a) - 87, 6f, Champagne)
+                        }
                     }
-            )
+                }
+            }
+        }
+    )
+}
+
+private fun GraphicsLayerScope.positionArtwork(
+    viewportHeight: Dp,
+    progress: Float,
+    splashOffset: Float,
+    headerY: Float,
+    splashScale: Float,
+    headerScale: Float
+) {
+    val splash = minOf(size.width / 390f, viewportHeight.toPx() / 750f, 1.2.dp.toPx())
+    val header = size.height / 356f
+    val startY = viewportHeight.toPx() / 2 + splashOffset * splash
+    translationY = lerp(startY, headerY * header, progress) - size.height / 2
+    scaleX = lerp(splashScale * splash, headerScale * header, progress) / density
+    scaleY = scaleX
+}
+
+// Stop recording the chip artwork once the last sparkle settles. The lift only
+// changes the two layers' transforms, keeping subpixel positions throughout.
+@Composable
+internal fun VelvetHeader(time: State<Float>, viewportHeight: Dp, modifier: Modifier) {
+    val chips = listOf(
+        imageResource(Res.drawable.velvet_chip_base),
+        imageResource(Res.drawable.velvet_chip_middle),
+        imageResource(Res.drawable.velvet_chip_top)
+    )
+    val wordmark = imageResource(Res.drawable.velvet_wordmark)
+    val name = stringResource(CoreRes.string.app_name)
+    val entryTime = remember(time) {
+        derivedStateOf { time.value.coerceAtMost(LIFT_START.toFloat()) }
+    }
+    Box(modifier.semantics { contentDescription = name }) {
+        Canvas(
+            Modifier.fillMaxSize().graphicsLayer {
+                positionArtwork(
+                    viewportHeight,
+                    time.value.liftProgress(),
+                    splashOffset = -102f,
+                    headerY = 110f,
+                    splashScale = 1.11f,
+                    headerScale = .93f
+                )
+            }
+        ) {
+            translate(center.x, center.y) {
+                scale(density, pivot = Offset.Zero) { drawStack(chips, entryTime.value) }
+            }
+        }
+        Canvas(
+            Modifier.fillMaxSize().graphicsLayer {
+                val t = time.value
+                val reveal = t.between(360, 1000)
+                val overshoot = reveal - 1f
+                val pop = 1f + 2.15f * overshoot * overshoot * overshoot + 1.15f * overshoot * overshoot
+                positionArtwork(
+                    viewportHeight,
+                    t.liftProgress(),
+                    splashOffset = 95 + 26 * (1 - reveal.easeOut()),
+                    headerY = 274f,
+                    splashScale = 1.22f * pop,
+                    headerScale = 1f
+                )
+                alpha = (2 * reveal).coerceAtMost(1f)
+            }
+        ) {
+            translate(center.x, center.y) {
+                scale(density, pivot = Offset.Zero) {
+                    drawImage(
+                        wordmark,
+                        dstOffset = IntOffset(-127, -50),
+                        dstSize = IntSize(254, 100),
+                        filterQuality = FilterQuality.Medium
+                    )
+                }
+            }
         }
     }
+}
+
+private fun DrawScope.drawStack(chips: List<ImageBitmap>, t: Float) {
+    scale(1f, .35f, pivot = Offset(0f, 73f)) {
+        drawCircle(
+            Brush.radialGradient(listOf(Color.Black, Color.Transparent), Offset(0f, 73f), 130f),
+            radius = 130f,
+            center = Offset(0f, 73f),
+            alpha = t.between(0, 400)
+        )
+    }
+    chips.forEachIndexed { index, chip ->
+        val start = index * 154
+        val u = t.between(start, start + 510)
+        if (u == 0f) return@forEachIndexed
+        val fall = 1f - u.easeOut()
+        val bounce = 8f * sin(u * PI * 3).toFloat() * sin(u * PI).toFloat()
+        val x = if (index == 1) -8 - 80 * fall else 3 + 85 * fall
+        translate(x, 38 - index * 25 - 280 * fall - bounce) {
+            rotate(fall * 92f, Offset.Zero) {
+                scale(1f, 1f - .36f * fall, Offset.Zero) {
+                    drawImage(
+                        chip,
+                        dstOffset = IntOffset(-112, -108),
+                        dstSize = IntSize(224, 228),
+                        alpha = (u * 5).coerceAtMost(1f),
+                        filterQuality = FilterQuality.Medium
+                    )
+                }
+            }
+        }
+    }
+    if (t in 690f..1190f) {
+        val x = t.between(690, 1190) * 360 - 180
+        val shine = Brush.linearGradient(
+            listOf(Color.Transparent, Color(0x68FFFEEE), Color.Transparent),
+            Offset(x - 47, -10f),
+            Offset(x + 47, 18f)
+        )
+        rotate(-13f, Offset(3f, -12f)) {
+            scale(.93f, .82f, Offset(3f, -12f)) {
+                drawCircle(shine, 99f, Offset(3f, -12f))
+            }
+        }
+    }
+    fun sparkle(index: Int, x: Float, y: Float, radius: Float) {
+        val start = 470 + index * 40
+        val progress = t.between(start, start + 550)
+        val intensity = sin(progress * PI).toFloat() + if (index < 4) .55f * progress else 0f
+        if (intensity <= .001f) return
+        val halo = Brush.radialGradient(listOf(Color(0x77FFCF69), Color.Transparent), Offset(x, y), radius * 2)
+        drawCircle(halo, radius * 2, Offset(x, y), alpha = (intensity * 1.8f).coerceAtMost(1f))
+        drawStar(x, y, radius * intensity, Color(0xFFFFF4CD))
+    }
+    sparkle(0, -120f, -37f, 12f)
+    sparkle(1, 116f, 24f, 9f)
+    sparkle(2, 97f, -86f, 5f)
+    sparkle(3, -91f, 79f, 5f)
+    sparkle(4, 82f, -56f, 16f)
+    sparkle(5, -57f, 39f, 10f)
+}
+
+private fun DrawScope.drawStar(x: Float, y: Float, radius: Float, color: Color) {
+    val star = Path().apply {
+        moveTo(x, y - radius)
+        quadraticTo(x, y, x + radius * .77f, y)
+        quadraticTo(x, y, x, y + radius)
+        quadraticTo(x, y, x - radius * .77f, y)
+        quadraticTo(x, y, x, y - radius)
+        close()
+    }
+    drawPath(star, color)
 }

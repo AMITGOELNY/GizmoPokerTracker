@@ -59,6 +59,16 @@ class LoginViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun submit_with_missing_details_does_not_start_login() = runTest(testDispatcher) {
+        val viewModel = LoginViewModel(loginUseCase)
+        advanceUntilIdle()
+        viewModel.onDispatch(LoginAction.OnSubmit)
+        advanceUntilIdle()
+
+        viewModel.state.value shouldBe LoginState()
+    }
+
+    @Test
     fun dispatch_OnSubmit_calls_login_usecase_with_credentials() = runTest(testDispatcher) {
         everySuspend { loginUseCase.login(any(), any()) } returns ApiResponse.Success(Unit)
 
@@ -137,5 +147,10 @@ class LoginViewModelTest : BaseViewModelTest() {
         advanceUntilIdle()
 
         viewModel.state.value.authenticating.shouldBeFalse()
+        viewModel.state.value.failed shouldBe true
+
+        viewModel.onDispatch(LoginAction.OnPasswordChange("updated"))
+        advanceUntilIdle()
+        viewModel.state.value.failed.shouldBeFalse()
     }
 }

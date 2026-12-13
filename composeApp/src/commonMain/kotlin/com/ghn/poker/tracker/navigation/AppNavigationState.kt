@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.ghn.poker.core.common.navigation.GizmoNavKey
 import com.ghn.poker.core.common.navigation.TabDestination
-import com.ghn.poker.feature.auth.navigation.SplashScreen
+import com.ghn.poker.feature.auth.navigation.Login
 
 @Stable
 class AppNavigationState(
@@ -66,7 +66,7 @@ class AppNavigationState(
 }
 
 @Composable
-fun rememberAppNavigationState(initialDestination: GizmoNavKey = SplashScreen): AppNavigationState {
+fun rememberAppNavigationState(initialDestination: GizmoNavKey = Login): AppNavigationState {
     return remember {
         AppNavigationState(mutableStateListOf(initialDestination))
     }
