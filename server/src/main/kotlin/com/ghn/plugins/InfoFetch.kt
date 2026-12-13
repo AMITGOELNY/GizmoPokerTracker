@@ -4,12 +4,14 @@ import com.ghn.client.GizmoRSSClient
 import com.ghn.gizmodb.common.models.NewsCategory
 import com.ghn.gizmodb.tables.records.FeedRecord
 import com.ghn.gizmodb.tables.references.FEED
+import com.prof18.rssparser.model.RssChannel
 import io.ktor.server.application.Application
 import io.ktor.server.application.log
 import it.skrape.core.htmlDocument
 import it.skrape.fetcher.BrowserFetcher
 import it.skrape.fetcher.response
 import it.skrape.fetcher.skrape
+import it.skrape.selects.Doc
 import it.skrape.selects.html5.a
 import it.skrape.selects.html5.div
 import it.skrape.selects.html5.h1
@@ -26,6 +28,7 @@ import org.koin.ktor.ext.inject
 import java.time.Duration
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.time.Clock
 
 fun Application.configureInfoFetch() {
@@ -88,31 +91,7 @@ fun Application.configureInfoFetch() {
             // Fetch and store RSS feed
             val rssFeedItems = try {
                 val rssFeed = gizmoRSSClient.getFeed()
-                rssFeed.items.mapNotNull {
-                    val title = it.title
-                    val subtitle = it.description
-                    val pubDate = it.pubDate
-
-                    if (title == null || subtitle == null || pubDate == null) {
-                        return@mapNotNull null
-                    }
-
-                    val localDate = LocalDate.parse(
-                        pubDate,
-                        DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss Z")
-                    )
-
-                    db.newRecord(FEED).apply {
-                        this.link = it.link.orEmpty()
-                        this.image = it.image
-                        this.title = it.title.orEmpty()
-                        this.pubDate = localDate.toKotlinLocalDate()
-                        this.site = "Poker News"
-                        this.createdAt = Clock.System.now()
-                        this.updatedAt = Clock.System.now()
-                        this.category = NewsCategory.NEWS
-                    }
-                }
+                rssFeed.toFeedRecords(db)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 log.error("Failed to fetch RSS feed from Poker News", e)
@@ -134,51 +113,75 @@ fun Application.configureInfoFetch() {
     }
 }
 
+internal fun RssChannel.toFeedRecords(db: DSLContext): List<FeedRecord> = items.mapNotNull {
+    val title = it.title
+    val subtitle = it.description
+    val pubDate = it.pubDate
+
+    if (title == null || subtitle == null || pubDate == null) {
+        return@mapNotNull null
+    }
+
+    val localDate = LocalDate.parse(
+        pubDate,
+        DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH)
+    )
+
+    db.newRecord(FEED).apply {
+        this.link = it.link.orEmpty()
+        this.image = it.image
+        this.title = it.title.orEmpty()
+        this.pubDate = localDate.toKotlinLocalDate()
+        this.site = "Poker News"
+        this.createdAt = Clock.System.now()
+        this.updatedAt = Clock.System.now()
+        this.category = NewsCategory.NEWS
+    }
+}
+
 suspend fun infoFetch(db: DSLContext): List<FeedRecord> {
     val links: List<FeedRecord> = skrape(BrowserFetcher) {
         request {
             url = "https://upswingpoker.com/blog/"
         }
         response {
-            htmlDocument {
-                "div.fl-post-grid-post" {
-                    findAll {
-                        map {
-                            val (link, img) = it.div("fl-post-grid-image") {
-                                it.a { it.eachHref }.first() to it.img { it.eachSrc }.first()
-                            }
-                            val (title, date) = it.h2("fl-post-grid-title") {
-                                it.a {
-                                    val items = it.title { it.text }.split("By")
-                                    val titleTrimmed = items.first().trim()
-                                    val date = items[1].split("|")
-                                    titleTrimmed to date[1]
-                                }
-                            }
+            htmlDocument { parseUpswing(db) }
+        }
+    }
+    return links
+}
 
-                            val localDate = LocalDate.parse(
-                                date.trim(),
-                                DateTimeFormatter.ofPattern("MMMM d, yyyy")
-                            )
-                            db.newRecord(FEED).apply {
-                                this.link = link
-                                this.image = img
-                                this.title = title
-                                this.pubDate = localDate.toKotlinLocalDate()
-                                this.site = "Upswing Poker"
-                                this.createdAt = Clock.System.now()
-                                this.updatedAt = Clock.System.now()
-                                this.category = NewsCategory.STRATEGY
-                            }
-                        }
-                    }
+internal fun Doc.parseUpswing(db: DSLContext): List<FeedRecord> = "div.fl-post-grid-post" {
+    findAll {
+        map {
+            val (link, img) = it.div("fl-post-grid-image") {
+                it.a { it.eachHref }.first() to it.img { it.eachSrc }.first()
+            }
+            val (title, date) = it.h2("fl-post-grid-title") {
+                it.a {
+                    val items = it.title { it.text }.split("By")
+                    val titleTrimmed = items.first().trim()
+                    val date = items[1].split("|")
+                    titleTrimmed to date[1]
                 }
+            }
+
+            val localDate = LocalDate.parse(
+                date.trim(),
+                DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
+            )
+            db.newRecord(FEED).apply {
+                this.link = link
+                this.image = img
+                this.title = title
+                this.pubDate = localDate.toKotlinLocalDate()
+                this.site = "Upswing Poker"
+                this.createdAt = Clock.System.now()
+                this.updatedAt = Clock.System.now()
+                this.category = NewsCategory.STRATEGY
             }
         }
     }
-
-    links.forEach { record -> println("${record.title} --> ${record.link}") }
-    return links
 }
 
 suspend fun infoFetch2(db: DSLContext): List<FeedRecord> {
@@ -187,44 +190,41 @@ suspend fun infoFetch2(db: DSLContext): List<FeedRecord> {
             url = "https://www.cardschat.com/news/poker-news/"
         }
         response {
-            htmlDocument {
-                "li.wp-block-post" {
-                    findAll {
-                        map {
-                            val (link, img) = it.a {
-                                it.a { it.eachHref }.first() to it.img { it.eachSrc }.first()
-                            }
-                            val date = it.time {
-                                findFirst { text }
-                            }
-                            val title = it.h2 {
-                                findFirst { text }
-                            }
-                            link to title
+            htmlDocument { parseCardsChat(db) }
+        }
+    }
+    return links
+}
 
-                            val localDate = LocalDate.parse(
-                                date.trim(),
-                                DateTimeFormatter.ofPattern("MMMM d, yyyy")
-                            )
-                            db.newRecord(FEED).apply {
-                                this.link = link
-                                this.image = img
-                                this.title = title
-                                this.pubDate = localDate.toKotlinLocalDate()
-                                this.site = "CardsChat"
-                                this.createdAt = Clock.System.now()
-                                this.updatedAt = Clock.System.now()
-                                this.category = NewsCategory.NEWS
-                            }
-                        }
-                    }
-                }
+internal fun Doc.parseCardsChat(db: DSLContext): List<FeedRecord> = "li.wp-block-post" {
+    findAll {
+        map {
+            val (link, img) = it.a {
+                it.a { it.eachHref }.first() to it.img { it.eachSrc }.first()
+            }
+            val date = it.time {
+                findFirst { text }
+            }
+            val title = it.h2 {
+                findFirst { text }
+            }
+
+            val localDate = LocalDate.parse(
+                date.trim(),
+                DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
+            )
+            db.newRecord(FEED).apply {
+                this.link = link
+                this.image = img
+                this.title = title
+                this.pubDate = localDate.toKotlinLocalDate()
+                this.site = "CardsChat"
+                this.createdAt = Clock.System.now()
+                this.updatedAt = Clock.System.now()
+                this.category = NewsCategory.NEWS
             }
         }
     }
-
-    links.forEach(::println)
-    return links
 }
 
 suspend fun infoFetch3(db: DSLContext): List<FeedRecord> {
@@ -234,43 +234,39 @@ suspend fun infoFetch3(db: DSLContext): List<FeedRecord> {
         }
 
         response {
-            htmlDocument {
-                "article.blog-basic-grid--container" {
-                    findAll {
-                        map {
-                            println("hola senor, ${it.text}")
-                            val (link, img) = it.a {
-                                it.a { it.eachHref }.first() to it.img { it.eachSrc }.firstOrNull()
-                            }
-                            val date = it.time {
-                                findFirst { text }
-                            }
-                            val title = it.h1 {
-                                findFirst { text }
-                            }
-                            link to title
+            htmlDocument { parseGalfond(db) }
+        }
+    }
+    return links
+}
 
-                            val localDate = LocalDate.parse(
-                                date.trim(),
-                                DateTimeFormatter.ofPattern("M/d/yy")
-                            )
-                            db.newRecord(FEED).apply {
-                                this.link = "https://www.philgalfond.com$link"
-                                this.image = img
-                                this.title = title
-                                this.pubDate = localDate.toKotlinLocalDate()
-                                this.site = "Phil Galfond"
-                                this.createdAt = Clock.System.now()
-                                this.updatedAt = Clock.System.now()
-                                this.category = NewsCategory.STRATEGY
-                            }
-                        }
-                    }
-                }
+internal fun Doc.parseGalfond(db: DSLContext): List<FeedRecord> = "article.blog-basic-grid--container" {
+    findAll {
+        map {
+            val (link, img) = it.a {
+                it.a { it.eachHref }.first() to it.img { it.eachSrc }.firstOrNull()
+            }
+            val date = it.time {
+                findFirst { text }
+            }
+            val title = it.h1 {
+                findFirst { text }
+            }
+
+            val localDate = LocalDate.parse(
+                date.trim(),
+                DateTimeFormatter.ofPattern("M/d/yy", Locale.ENGLISH)
+            )
+            db.newRecord(FEED).apply {
+                this.link = "https://www.philgalfond.com$link"
+                this.image = img
+                this.title = title
+                this.pubDate = localDate.toKotlinLocalDate()
+                this.site = "Phil Galfond"
+                this.createdAt = Clock.System.now()
+                this.updatedAt = Clock.System.now()
+                this.category = NewsCategory.STRATEGY
             }
         }
     }
-
-    links.forEach(::println)
-    return links
 }
