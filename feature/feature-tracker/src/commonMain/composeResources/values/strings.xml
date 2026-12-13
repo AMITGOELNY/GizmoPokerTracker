@@ -1,7 +1,5 @@
 <resources>
-    <string name="recent_sessions">Recent Sessions</string>
     <string name="trending_news">Trending News</string>
-    <string name="charts">Charts</string>
     <string name="create_session">Create Session</string>
     <string name="create_session_date">Date</string>
     <string name="create_session_enter_amount">BuyIn Amount</string>
@@ -9,12 +7,29 @@
     <string name="create_session_game_type">Game</string>
     <string name="create_session_location_type">Location</string>
     <string name="create_session_save">Save Session</string>
-    <string name="no_sessions_yet">No Sessions Yet</string>
-    <string name="start_poker_journey">Start your poker journey by\nrecording your first session</string>
-    <string name="unable_load_sessions">Unable to load your sessions.\nPlease check your connection and try again.</string>
-    <string name="charts_coming_soon">Charts Coming Soon</string>
-    <string name="working_on_charts">We\'re working on beautiful charts\nto visualize your poker journey</string>
-    <string name="total_pl">Total P/L</string>
+    <string name="unable_load_sessions">Unable to load your sessions. Please check your connection and try again.</string>
+    <string name="log_session">Log session</string>
+    <string name="log_first">Log first session</string>
+    <string name="take_a_seat">Take a seat</string>
+    <string name="first_session_hint">Record your buy-in and cash-out to start tracking your results.</string>
+    <string name="net_profit">Net profit</string>
     <string name="sessions">Sessions</string>
-    <string name="win_rate">Win Rate</string>
+    <string name="win_rate">Win rate</string>
+    <string name="average">Avg. result</string>
+    <string name="chart_range">Cumulative profit by session from %1$s to %2$s</string>
+    <string name="chart_selected">%1$s  ·  Session %2$d  ·  %3$s</string>
+    <string name="period_all">All time</string>
+    <string name="period_month">Last 30 days</string>
+    <string name="period_quarter">Last 90 days</string>
+    <string name="no_period_sessions">No sessions in this period</string>
+    <string name="missing_results">Add both amounts to track results</string>
+    <string name="history">Session history</string>
+    <string name="newest">Newest</string>
+    <string name="oldest">Oldest</string>
+    <string name="venue_hard_rock">Seminole Hard Rock</string>
+    <string name="venue_hialeah">Hialeah Park</string>
+    <string name="venue_magic">Magic City</string>
+    <string name="venue_other">Other venue</string>
+    <string name="venue_unknown">Poker session</string>
+    <string name="session_amounts">Buy-in %1$s, cash-out %2$s</string>
 </resources>

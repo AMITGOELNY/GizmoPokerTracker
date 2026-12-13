@@ -7,6 +7,7 @@ import com.ghn.poker.core.database.GizmoPokerDb
 import com.ghn.poker.core.network.GizmoApiClient
 import com.ghn.poker.core.preferences.DEFAULT_SETTINGS_NAME
 import com.ghn.poker.core.preferences.ENCRYPTED_SETTINGS_NAME
+import com.ghn.poker.core.preferences.NewsPreferences
 import com.ghn.poker.feature.auth.domain.repository.LoginRepository
 import com.ghn.poker.feature.auth.domain.usecase.LoginUseCase
 import com.ghn.poker.feature.auth.domain.usecase.impl.MainViewModel
@@ -37,11 +38,26 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppGraphTest {
+    @Test
+    fun newsLayoutPersistsAcrossAppLaunches() {
+        val settings = MapSettings()
+        val preferences = NewsPreferences(settings)
+        assertFalse(preferences.compactLayout.value)
+        preferences.setCompactLayout(true)
+        assertTrue(preferences.compactLayout.value)
+        val reopened = NewsPreferences(settings)
+        assertTrue(reopened.compactLayout.value)
+        reopened.setCompactLayout(false)
+        assertFalse(NewsPreferences(settings).compactLayout.value)
+    }
+
     @Test
     fun recreatingStandaloneHostReusesTheApplication() {
         try {
@@ -66,6 +82,7 @@ class AppGraphTest {
         val application = koinApplication { modules(clientModules(platform)) }
         try {
             with(application.koin) {
+                assertSame(get<NewsPreferences>(), get<NewsPreferences>())
                 assertSame(get<LoginRepository>(), get<LoginRepository>())
                 assertNotSame(get<LoginUseCase>(), get<LoginUseCase>())
                 listOf(

@@ -127,6 +127,46 @@ class FeedViewModelTest : BaseViewModelTest() {
         advanceUntilIdle()
 
         viewModel.state.value.isRefreshing.shouldBeFalse()
+        viewModel.state.value.stories(compact = true) shouldBe initialItems
+    }
+
+    @Test
+    fun compact_layout_keeps_all_featured_stories_in_order() {
+        for (count in listOf(1, 2, 6, 7, 8, 12)) {
+            val news = List(count) { createFeedItem("news$it", NewsCategory.NEWS) }
+            val feed = FeedsContainer(news, emptyList())
+            val state = FeedState(feed = LoadableDataState.Loaded(feed))
+            feed.featured + state.stories(compact = false) shouldBe news
+            state.stories(compact = true) shouldBe news
+            if (count > 1) feed.articles.isEmpty().shouldBeFalse()
+        }
+    }
+
+    @Test
+    fun strategy_only_response_opens_strategy_in_both_layouts() = runTest(testDispatcher) {
+        val strategy = listOf(createFeedItem("strategy", NewsCategory.STRATEGY))
+        everySuspend { feedUseCase.getFeed() } returns ApiResponse.Success(strategy)
+        val viewModel = FeedViewModel(feedUseCase)
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        state.tabIndex shouldBe 1
+        state.stories(compact = false) shouldBe strategy
+        state.stories(compact = true) shouldBe strategy
+    }
+
+    @Test
+    fun empty_feed_can_be_retried() = runTest(testDispatcher) {
+        everySuspend { feedUseCase.getFeed() } returns ApiResponse.Success(emptyList())
+        val viewModel = FeedViewModel(feedUseCase)
+        advanceUntilIdle()
+        viewModel.state.value.feed shouldBe LoadableDataState.Empty
+
+        val news = listOf(createFeedItem("news", NewsCategory.NEWS))
+        everySuspend { feedUseCase.getFeed() } returns ApiResponse.Success(news)
+        viewModel.onDispatch(FeedAction.Init)
+        advanceUntilIdle()
+        viewModel.state.value.stories(compact = true) shouldBe news
     }
 
     @Test

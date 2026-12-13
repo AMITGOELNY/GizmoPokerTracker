@@ -41,12 +41,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import gizmopoker.core.core_resources.generated.resources.app_name
-import gizmopoker.feature.feature_auth.generated.resources.Res
-import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_base
-import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_middle
-import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_top
-import gizmopoker.feature.feature_auth.generated.resources.velvet_felt
-import gizmopoker.feature.feature_auth.generated.resources.velvet_wordmark
+import gizmopoker.core.core_resources.generated.resources.velvet_chip_base
+import gizmopoker.core.core_resources.generated.resources.velvet_chip_middle
+import gizmopoker.core.core_resources.generated.resources.velvet_chip_top
+import gizmopoker.core.core_resources.generated.resources.velvet_felt
+import gizmopoker.core.core_resources.generated.resources.velvet_wordmark
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
@@ -93,7 +92,7 @@ internal fun Float.liftProgress(): Float {
 
 @Composable
 internal fun VelvetBackground() {
-    val felt = imageResource(Res.drawable.velvet_felt)
+    val felt = imageResource(CoreRes.drawable.velvet_felt)
     val keyboard = WindowInsets.ime
     Box(
         Modifier.fillMaxSize().drawWithCache {
@@ -152,11 +151,11 @@ private fun GraphicsLayerScope.positionArtwork(
 @Composable
 internal fun VelvetHeader(time: State<Float>, viewportHeight: Dp, modifier: Modifier) {
     val chips = listOf(
-        imageResource(Res.drawable.velvet_chip_base),
-        imageResource(Res.drawable.velvet_chip_middle),
-        imageResource(Res.drawable.velvet_chip_top)
+        imageResource(CoreRes.drawable.velvet_chip_base),
+        imageResource(CoreRes.drawable.velvet_chip_middle),
+        imageResource(CoreRes.drawable.velvet_chip_top)
     )
-    val wordmark = imageResource(Res.drawable.velvet_wordmark)
+    val wordmark = imageResource(CoreRes.drawable.velvet_wordmark)
     val name = stringResource(CoreRes.string.app_name)
     val entryTime = remember(time) {
         derivedStateOf { time.value.coerceAtMost(LIFT_START.toFloat()) }
