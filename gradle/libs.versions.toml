@@ -142,7 +142,7 @@ jooq-kotlin = { module = "org.jooq:jooq-kotlin", version.ref = "jooq" }
 jooq-coroutines = { module = "org.jooq:jooq-kotlin-coroutines", version.ref = "jooq" }
 jooq-test = { module = "org.jooq:jooq-test", version.ref = "jooq" }
 jooq-test-kotlin = { module = "org.jooq:jooq-test-kotlin", version.ref = "jooq" }
-bouncyCastle = { module = "org.bouncycastle:bcprov-jdk15on", version = "1.70" }
+bouncyCastle = { module = "org.bouncycastle:bcprov-jdk18on", version = "1.87" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 jdbc-sqlite = { module = "org.xerial:sqlite-jdbc", version = "3.55.0.0" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
