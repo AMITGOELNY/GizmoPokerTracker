@@ -85,7 +85,10 @@ dependencies {
     testImplementation(libs.ktor.server.tests.jvm)
     testImplementation(libs.ktor.client.negotiation)
     testImplementation(libs.ktor.serialization.kotlinx.json.jvm)
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:${libs.versions.kotlin.get()}")
+    testImplementation(kotlin("test-junit5"))
+    testImplementation(platform("org.junit:junit-bom:5.14.0"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.mockk)
@@ -98,8 +101,17 @@ kotlin.sourceSets.main {
     kotlin.srcDir("build/generated/ksp/main/kotlin")
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+tasks.test {
+    useJUnitPlatform { excludeTags("performance") }
+}
+
+tasks.register<Test>("performanceTest") {
+    description = "Run the evaluator timing budget separately from correctness tests."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("performance") }
+    shouldRunAfter(tasks.test)
 }
 
 jooq {

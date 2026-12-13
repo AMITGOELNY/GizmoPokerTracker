@@ -88,5 +88,7 @@ fun Application.module() {
     configureHTTP()
     configureSecurity()
     configureRouting()
-    configureInfoFetch()
+    if (environment.config.propertyOrNull("ktor.infoFetch.enabled")?.getString() != "false") {
+        configureInfoFetch()
+    }
 }

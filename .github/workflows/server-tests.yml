@@ -57,7 +57,7 @@ jobs:
         run: ./gradlew :server:generateJooq
 
       - name: Run server tests
-        run: ./gradlew :server:test --no-daemon
+        run: ./gradlew :server:test :server:performanceTest :server:koverXmlReport --no-daemon
 
       - name: Upload test results
         if: always()
@@ -80,6 +80,6 @@ jobs:
         uses: mikepenz/action-junit-report@v4
         if: always()
         with:
-          report_paths: 'server/build/test-results/test/TEST-*.xml'
+          report_paths: 'server/build/test-results/*/TEST-*.xml'
           check_name: Server Test Results
           fail_on_failure: true
