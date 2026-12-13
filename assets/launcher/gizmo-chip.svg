@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>GizmoPoker — Gizmo Chip</title>
+  <defs>
+    <linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="185" y1="78" x2="789" y2="952">
+      <stop offset="0" stop-color="#FFF0A4"/>
+      <stop offset="0.46" stop-color="#F9D06B"/>
+      <stop offset="1" stop-color="#D6992B"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="724" y2="1024">
+      <stop offset="0" stop-color="#242935"/>
+      <stop offset="0.56" stop-color="#0D1019"/>
+      <stop offset="1" stop-color="#050609"/>
+    </linearGradient>
+  </defs>
+  <path id="background" fill="url(#ground)" fill-rule="evenodd" d="M0 0H1024V1024H0Z"/>
+  <g id="foreground">
+    <path fill="url(#ink)" fill-rule="evenodd" d="M130 512A382 382 0 1 0 894 512A382 382 0 1 0 130 512Z M864.72 456.89A357 357 0 0 1 864.72 567.11L786.67 554.92A278 278 0 0 0 786.67 469.08Z M800.38 722.44A357 357 0 0 1 722.44 800.38L675.87 736.57A278 278 0 0 0 736.57 675.87Z M567.11 864.72A357 357 0 0 1 456.89 864.72L469.08 786.67A278 278 0 0 0 554.92 786.67Z M301.56 800.38A357 357 0 0 1 223.62 722.44L287.43 675.87A278 278 0 0 0 348.13 736.57Z M159.28 567.11A357 357 0 0 1 159.28 456.89L237.33 469.08A278 278 0 0 0 237.33 554.92Z M223.62 301.56A357 357 0 0 1 301.56 223.62L348.13 287.43A278 278 0 0 0 287.43 348.13Z M456.89 159.28A357 357 0 0 1 567.11 159.28L554.92 237.33A278 278 0 0 0 469.08 237.33Z M722.44 223.62A357 357 0 0 1 800.38 301.56L736.57 348.13A278 278 0 0 0 675.87 287.43Z M262 512A250 250 0 1 0 762 512A250 250 0 1 0 262 512Z M284 512A228 228 0 1 0 740 512A228 228 0 1 0 284 512Z M684 396L610 446A118 118 0 1 0 621 557H510V479H716A207 207 0 1 1 684 396Z"/>
+  </g>
+</svg>
