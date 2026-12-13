@@ -42,6 +42,7 @@ import com.ghn.poker.feature.cards.presentation.SelectorInfo
 import com.ghn.poker.feature.cards.presentation.model.color
 import com.ghn.poker.feature.cards.presentation.model.drawable
 import gizmopoker.feature.feature_cards.generated.resources.*
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -137,21 +138,7 @@ private fun PickerCard(card: Card, selected: Boolean, enabled: Boolean, onClick:
 
 @Composable
 private fun ConfirmCard(selected: Card?, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    val gold = Brush.horizontalGradient(listOf(Color(0xFFE4B56E), Color(0xFFFFE4AD), Color(0xFFE6B979)))
-    Button(
-        modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth().heightIn(min = 52.dp)
-            .background(gold, shape, alpha = if (selected == null) .18f else 1f),
-        shape = shape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-            contentColor = Velvet.Inkwell,
-            disabledContentColor = Velvet.Mist
-        ),
-        enabled = selected != null,
-        onClick = onClick
-    ) {
+    EquityButton(onClick, Modifier.padding(horizontal = 20.dp), enabled = selected != null) {
         Text(stringResource(Res.string.confirm), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         if (selected != null) {
             Spacer(Modifier.width(8.dp))
@@ -174,10 +161,9 @@ private fun CardSuit.label() = stringResource(
 @Preview(name = "Equity • Card picker", widthDp = 360)
 @Composable
 private fun EquityCardPickerPreview() = SurfacePreview {
-    val state = EquityCalculatorState()
     PickerContent(
-        state.copy(
-            deck = state.deck.replacingAt(7, state.deck[7].copy(disabled = true)),
+        EquityCalculatorState(
+            villainCard = persistentListOf(Card(CardSuit.HEARTS, "9", 9), null),
             selectorInfo = SelectorInfo(CardRowType.HERO, 0, Card(CardSuit.HEARTS, "10", 10))
         ),
         onDispatch = {}

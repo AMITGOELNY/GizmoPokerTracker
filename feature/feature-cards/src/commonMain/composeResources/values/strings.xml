@@ -22,10 +22,15 @@
     <string name="suit_clubs">Clubs</string>
     <string name="card_description">%1$s of %2$s</string>
     <string name="calculate">Calculate</string>
-    <string name="hero">HERO</string>
-    <string name="villain">VILLAIN</string>
-    <string name="vs">VS</string>
+    <string name="calculating">Calculating…</string>
+    <string name="winner">Winner</string>
+    <string name="favorite">Favorite</string>
+    <string name="even">Even</string>
+    <string name="split">Split pot</string>
+    <string name="tie_chance_label">Tie chance</string>
+    <string name="win_chance_label">Win chance</string>
+    <string name="tie_chance">Tie %1$s</string>
+    <string name="win_chance">Win %1$s</string>
     <string name="plus">+</string>
     <string name="confirm">Confirm</string>
-    <string name="percent">%</string>
 </resources>

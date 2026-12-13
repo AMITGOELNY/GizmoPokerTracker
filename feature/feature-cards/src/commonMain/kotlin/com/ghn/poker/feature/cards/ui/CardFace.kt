@@ -39,7 +39,13 @@ internal fun CardFace(card: Card, modifier: Modifier = Modifier) {
     ) {
         // Keep the indices proportional to the printed face, including at large system font scales.
         val rankSize = with(LocalDensity.current) { (maxWidth * .35f).toSp() }
-        Icon(painterResource(card.suit.drawable), null, Modifier.align(Alignment.Center).fillMaxSize(.405f), tint = ink)
+        // Match the heart's visible height across vectors with different amounts of padding.
+        val suitSize = when (card.suit) {
+            CardSuit.HEARTS -> .405f
+            CardSuit.DIAMONDS -> .27f
+            CardSuit.SPADES, CardSuit.CLUBS -> .305f
+        }
+        Icon(painterResource(card.suit.drawable), null, Modifier.align(Alignment.Center).fillMaxSize(suitSize), tint = ink)
         repeat(2) { corner ->
             Text(
                 card.name,

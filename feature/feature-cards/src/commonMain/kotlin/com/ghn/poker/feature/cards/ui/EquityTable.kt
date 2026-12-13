@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +45,9 @@ import com.ghn.poker.core.ui.components.Velvet.Ivory
 import com.ghn.poker.core.ui.components.Velvet.Mist
 import com.ghn.poker.core.ui.components.VelvetSectionTitle
 import com.ghn.poker.feature.cards.presentation.CardRowType
+import com.ghn.poker.feature.cards.presentation.EquityCalculatorState
+import com.ghn.poker.feature.cards.presentation.HandStatus
+import com.ghn.poker.feature.cards.presentation.PlayerResult
 import com.ghn.poker.feature.cards.presentation.model.drawable
 import gizmopoker.feature.feature_cards.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
@@ -54,9 +58,7 @@ private val PanelShape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun EquityTable(
-    board: List<Card?>,
-    hero: List<Card?>,
-    villain: List<Card?>,
+    state: EquityCalculatorState,
     compact: Boolean,
     onPick: (CardRowType, Int) -> Unit
 ) {
@@ -68,7 +70,7 @@ internal fun EquityTable(
     Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
     val gap = 8.dp
     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-        board.forEachIndexed { index, card ->
+        state.boardCards.forEachIndexed { index, card ->
             EquitySlot(card, title, index, Gold, Modifier.weight(1f)) { onPick(CardRowType.BOARD, index) }
         }
     }
@@ -86,9 +88,9 @@ internal fun EquityTable(
         }
     }
     Spacer(Modifier.height(if (compact) 14.dp else 24.dp))
-    PlayerHand(CardRowType.HERO, hero, compact, onPick)
+    PlayerHand(CardRowType.HERO, state.heroCard, state.results?.hero, compact, onPick)
     Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
-    PlayerHand(CardRowType.VILLAIN, villain, compact, onPick)
+    PlayerHand(CardRowType.VILLAIN, state.villainCard, state.results?.villain, compact, onPick)
 }
 
 @Composable
@@ -107,38 +109,56 @@ private fun Street(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PlayerHand(type: CardRowType, cards: List<Card?>, compact: Boolean, onPick: (CardRowType, Int) -> Unit) {
+private fun PlayerHand(
+    type: CardRowType,
+    cards: List<Card?>,
+    result: PlayerResult?,
+    compact: Boolean,
+    onPick: (CardRowType, Int) -> Unit
+) {
     val hero = type == CardRowType.HERO
-    val accent = if (hero) Gold else Rose
+    val leading = result?.status == HandStatus.WINNER || result?.status == HandStatus.FAVORITE
+    val accent = if (hero || leading) Gold else Rose
+    val suit = if (hero) CardSuit.SPADES else CardSuit.HEARTS
     val name = stringResource(if (hero) Res.string.hero_title else Res.string.villain_title)
     Row(
         Modifier.fillMaxWidth().clip(PanelShape).background(Inkwell)
             .drawBehind {
                 val origin = Offset(40.dp.toPx(), center.y)
                 drawCircle(Brush.radialGradient(listOf(accent.copy(.19f), Color.Transparent), origin, size.height), size.height, origin)
-                for (radius in listOf(31.dp, 34.dp)) {
-                    drawCircle(accent, radius.toPx(), origin, .12f, style = Stroke(1.dp.toPx()))
+                if (result == null) {
+                    for (radius in listOf(31.dp, 34.dp)) {
+                        drawCircle(accent, radius.toPx(), origin, .12f, style = Stroke(1.dp.toPx()))
+                    }
                 }
             }
-            .border(1.dp, accent.copy(.26f), PanelShape)
+            .border(1.dp, accent.copy(if (leading) .85f else .26f), PanelShape)
             .padding(horizontal = 14.dp, vertical = if (compact) 9.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PlayerChip(if (hero) CardSuit.SPADES else CardSuit.HEARTS, accent)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        if (result == null) {
+            PlayerChip(suit, accent)
+        } else {
+            ResultChip(result, accent) { PlayerChip(suit, accent, trophy = leading) }
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
             Text(
                 name,
                 color = Ivory,
                 fontFamily = FontFamily.Serif,
-                autoSize = TextAutoSize.StepBased(14.sp, 21.sp),
+                autoSize = TextAutoSize.StepBased(14.sp, if (result == null) 21.sp else 17.sp),
                 maxLines = 1
             )
-            Text(
-                stringResource(if (hero) Res.string.your_hand else Res.string.opponent),
-                color = Mist,
-                autoSize = TextAutoSize.StepBased(10.sp, 13.sp),
-                maxLines = 1
-            )
+            if (result == null) {
+                Text(
+                    stringResource(if (hero) Res.string.your_hand else Res.string.opponent),
+                    color = Mist,
+                    autoSize = TextAutoSize.StepBased(10.sp, 13.sp),
+                    maxLines = 1
+                )
+            } else {
+                ResultOdds(result, if (leading) Gold else Ivory)
+            }
         }
         Row(Modifier.fillMaxWidth(.59f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             cards.forEachIndexed { index, card ->
@@ -149,7 +169,7 @@ private fun PlayerHand(type: CardRowType, cards: List<Card?>, compact: Boolean, 
 }
 
 @Composable
-private fun PlayerChip(suit: CardSuit, accent: Color) {
+private fun PlayerChip(suit: CardSuit, accent: Color, trophy: Boolean = false) {
     val enamel = if (suit == CardSuit.SPADES) Color(0xFF28231B) else Color(0xFF6C2628)
     val rim = Brush.linearGradient(listOf(accent, Ivory, accent, accent.copy(.52f), Ivory, accent))
     Box(
@@ -171,7 +191,11 @@ private fun PlayerChip(suit: CardSuit, accent: Color) {
             },
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(suit.drawable), null, Modifier.size(26.dp), tint = accent)
+        if (trophy) {
+            Icon(Icons.Default.EmojiEvents, null, Modifier.size(25.dp), tint = Gold)
+        } else {
+            Icon(painterResource(suit.drawable), null, Modifier.size(26.dp), tint = accent)
+        }
     }
 }
 
