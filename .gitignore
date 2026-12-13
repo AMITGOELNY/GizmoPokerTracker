@@ -37,3 +37,6 @@ swim-data/
 # Environment variables and local overrides
 .env
 docker-compose.override.yml
+
+# Reviewed, empty SQLDelight baseline used to verify migrations.
+!core/core-database/src/commonMain/sqldelight/databases/1.db
