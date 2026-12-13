@@ -1,4 +1,4 @@
-name: Dispatch Apple CI to Gitea
+name: Client CI
 
 on:
   workflow_dispatch:
@@ -68,6 +68,39 @@ jobs:
           # Gitea still checks out and verifies the exact SHA.
           body=$(jq -n --arg ref "$WORKFLOW_REF" --arg sha "$SHA" --arg mode "$BUILD_MODE" \
             '{ref:$ref, inputs:{github_sha:$sha, build_mode:$mode}}')
-          code=$(request --data "$body" "$api/actions/workflows/apple.yaml/dispatches")
+          code=$(request --data "$body" "$api/actions/workflows/client-ci.yaml/dispatches")
           [[ "$code" == 2?? ]] || { echo "Dispatch returned HTTP $code"; exit 1; }
-          echo "Dispatched $BUILD_MODE for $SHA. Follow **gitea-ci/apple** for the build result." >> "$GITHUB_STEP_SUMMARY"
+          echo "Dispatched $SHA. Check **gitea-ci/android**, **gitea-ci/desktop**, **gitea-ci/quality** and **gitea-ci/apple** on the commit." >> "$GITHUB_STEP_SUMMARY"
+
+  # Keep non-Apple coverage for PRs that cannot run on the shared Mac.
+  # A failed dispatch is a real error and must not trigger duplicate builds.
+  external-pr:
+    needs: dispatch
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.dispatch.result == 'skipped' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [android, desktop, quality]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Install Android platform
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - name: Run client check
+        run: bash .github/scripts/client-ci.sh "${{ matrix.target }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && matrix.target != 'quality' }}
+        with:
+          name: ${{ matrix.target }}-results
+          path: '**/build/test-results/**/*.xml'
+          if-no-files-found: error

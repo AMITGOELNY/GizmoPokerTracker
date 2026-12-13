@@ -1,4 +1,4 @@
-name: Apple CI
+name: Client CI
 
 on:
   workflow_dispatch:
@@ -8,15 +8,21 @@ on:
         required: true
         type: string
       build_mode:
-        description: debug for PRs, full for main
+        description: Apple device linking (debug for PRs, full for main)
         required: true
         type: string
 
 jobs:
-  apple:
+  checks:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [quality, android, desktop, apple]
     runs-on: macos-latest
     timeout-minutes: 60
     env:
+      TARGET: ${{ matrix.target }}
       SHA: ${{ inputs.github_sha }}
       BUILD_MODE: ${{ inputs.build_mode }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
@@ -35,7 +41,7 @@ jobs:
           curl -fsS --max-time 20 -o /dev/null \
             -H "Authorization: Bearer $GH_PAT" -H 'Content-Type: application/json' \
             "https://api.github.com/repos/AMITGOELNY/GizmoPokerTracker/statuses/$SHA" \
-            -d "{\"state\":\"pending\",\"context\":\"gitea-ci/apple\",\"target_url\":\"$RUN_URL\",\"description\":\"Apple $BUILD_MODE build running\"}"
+            -d "{\"state\":\"pending\",\"context\":\"gitea-ci/$TARGET\",\"target_url\":\"$RUN_URL\",\"description\":\"$TARGET check running\"}"
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -52,12 +58,19 @@ jobs:
           echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk}" >> "$GITHUB_ENV"
 
-      - name: Build frameworks and unsigned simulator app
-        run: bash .github/scripts/apple.sh "$BUILD_MODE"
-      - name: Run feature tests in the simulator
-        run: bash .github/scripts/apple.sh tests
+      - name: Run client check
+        shell: bash
+        run: bash .github/scripts/client-ci.sh "$TARGET" "$BUILD_MODE"
 
-      - name: Report Apple result to GitHub
+      - name: Save client test reports
+        if: ${{ !cancelled() && (matrix.target == 'android' || matrix.target == 'desktop') }}
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3 for Gitea
+        with:
+          name: ${{ matrix.target }}-results
+          path: '**/build/test-results/**/*.xml'
+          if-no-files-found: error
+
+      - name: Report result to GitHub
         if: ${{ always() && steps.pending.outcome == 'success' }}
         shell: bash
         env:
@@ -72,4 +85,4 @@ jobs:
           curl -fsS --max-time 20 -o /dev/null \
             -H "Authorization: Bearer $GH_PAT" -H 'Content-Type: application/json' \
             "https://api.github.com/repos/AMITGOELNY/GizmoPokerTracker/statuses/$SHA" \
-            -d "{\"state\":\"$state\",\"context\":\"gitea-ci/apple\",\"target_url\":\"$RUN_URL\",\"description\":\"Apple $BUILD_MODE build: $state\"}"
+            -d "{\"state\":\"$state\",\"context\":\"gitea-ci/$TARGET\",\"target_url\":\"$RUN_URL\",\"description\":\"$TARGET check: $state\"}"
