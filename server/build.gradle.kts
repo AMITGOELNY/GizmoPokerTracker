@@ -5,7 +5,7 @@ import java.util.Properties
 
 plugins {
     kotlin("jvm")
-    id("io.ktor.plugin") version "3.3.1"
+    alias(libs.plugins.ktor)
     alias(libs.plugins.serialization)
     alias(libs.plugins.jooq)
     alias(libs.plugins.shadowjar)
@@ -87,7 +87,6 @@ dependencies {
     jooqGenerator(projects.server.jooqGenerator)
 
     implementation(libs.jdbc.sqlite)
-    implementation(libs.ktor.client.core.v203)
     implementation(libs.bundles.scrapeIt)
     implementation(libs.rssparser)
 

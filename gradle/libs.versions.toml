@@ -8,11 +8,7 @@ common-ktor = [
     "ktor-client-serialization"
 ]
 
-scrapeIt = [
-    "skrapeit-core",
-    "skrapeit-async-fetcher",
-    "skrapeit-ktor-extension"
-]
+scrapeIt = ["skrapeit-browser-fetcher", "skrapeit-html-parser"]
 
 [versions]
 jdk = "21"
@@ -151,11 +147,9 @@ bouncyCastle = { module = "org.bouncycastle:bcprov-jdk15on", version = "1.70" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 jdbc-sqlite = { module = "org.xerial:sqlite-jdbc", version = "3.51.1.0" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
-ktor-client-core-v203 = { module = "io.ktor:ktor-client-core", version = "2.0.3" }
 rssparser = { module = "com.prof18.rssparser:rssparser", version.ref = "rssparser" }
-skrapeit-core = { module = "it.skrape:skrapeit", version.ref = "skrapeit" }
-skrapeit-async-fetcher = { module = "it.skrape:skrapeit-async-fetcher", version.ref = "skrapeit" }
-skrapeit-ktor-extension = { module = "it.skrape:skrapeit-ktor-extension", version.ref = "skrapeit" }
+skrapeit-browser-fetcher = { module = "it.skrape:skrapeit-browser-fetcher", version.ref = "skrapeit" }
+skrapeit-html-parser = { module = "it.skrape:skrapeit-html-parser", version.ref = "skrapeit" }
 
 # Test
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesCore" }
@@ -166,6 +160,7 @@ mokkery-core = { module = "dev.mokkery:mokkery-core", version.ref = "mokkery" }
 mokkery-coroutines = { module = "dev.mokkery:mokkery-coroutines", version.ref = "mokkery" }
 
 [plugins]
+ktor = { id = "io.ktor.plugin", version.ref = "ktor" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
