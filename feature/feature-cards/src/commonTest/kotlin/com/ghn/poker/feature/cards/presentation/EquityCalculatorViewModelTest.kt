@@ -8,6 +8,7 @@ import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.core.testing.BaseViewModelTest
 import com.ghn.poker.feature.cards.domain.usecase.EquityCalculationUseCase
 import dev.mokkery.answering.returns
+import dev.mokkery.coroutines.answering.awaits
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
@@ -17,6 +18,7 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -74,9 +76,9 @@ class EquityCalculatorViewModelTest : BaseViewModelTest() {
 
         val state = viewModel.state.value
         state.showBottomSheet.shouldBeTrue()
-        state.selectorInfo.shouldNotBeNull()
-        state.selectorInfo?.cardRowType shouldBe CardRowType.HERO
-        state.selectorInfo?.index shouldBe 0
+        val selector = state.selectorInfo.shouldNotBeNull()
+        selector.cardRowType shouldBe CardRowType.HERO
+        selector.index shouldBe 0
     }
 
     @Test
@@ -163,16 +165,7 @@ class EquityCalculatorViewModelTest : BaseViewModelTest() {
             calculatorUseCase.getResults(any(), any(), any(), any())
         } returns ApiResponse.Success(response)
 
-        val viewModel = EquityCalculatorViewModel(calculatorUseCase)
-        advanceUntilIdle()
-
-        // Set up hero cards
-        setupCard(viewModel, CardRowType.HERO, 0, Card(CardSuit.HEARTS, "A", 14))
-        setupCard(viewModel, CardRowType.HERO, 1, Card(CardSuit.HEARTS, "K", 13))
-
-        // Set up villain cards
-        setupCard(viewModel, CardRowType.VILLAIN, 0, Card(CardSuit.SPADES, "Q", 12))
-        setupCard(viewModel, CardRowType.VILLAIN, 1, Card(CardSuit.SPADES, "J", 11))
+        val viewModel = readyCalculator()
 
         viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
         advanceUntilIdle()
@@ -217,14 +210,9 @@ class EquityCalculatorViewModelTest : BaseViewModelTest() {
             calculatorUseCase.getResults(any(), any(), any(), any())
         } returns ApiResponse.Success(EvaluatorResponse(30000, 20000, 0))
 
-        val viewModel = EquityCalculatorViewModel(calculatorUseCase)
-        advanceUntilIdle()
-        val ace = Card(CardSuit.HEARTS, "A", 14)
+        val viewModel = readyCalculator()
+        val ace = viewModel.state.value.heroCard.first().shouldNotBeNull()
         val replacement = Card(CardSuit.CLUBS, "9", 9)
-        setupCard(viewModel, CardRowType.HERO, 0, ace)
-        setupCard(viewModel, CardRowType.HERO, 1, Card(CardSuit.HEARTS, "K", 13))
-        setupCard(viewModel, CardRowType.VILLAIN, 0, Card(CardSuit.SPADES, "Q", 12))
-        setupCard(viewModel, CardRowType.VILLAIN, 1, Card(CardSuit.SPADES, "J", 11))
         viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
         advanceUntilIdle()
         val results = viewModel.state.value.results.shouldNotBeNull()
@@ -254,6 +242,102 @@ class EquityCalculatorViewModelTest : BaseViewModelTest() {
 
     @Test
     fun calculateEnabled_returns_true_when_hero_and_villain_cards_complete() = runTest(testDispatcher) {
+        val viewModel = readyCalculator()
+
+        viewModel.state.value.calculateEnabled.shouldBeTrue()
+    }
+
+    @Test
+    fun sheet_displays_all_thirteen_cards_of_each_suit() {
+        for (suit in CardSuit.entries) {
+            val cards = EquityCalculatorState(selectedSuit = suit).sheetDisplayCards
+            cards.map { it.card.value } shouldBe (2..14).toList()
+            cards.all { it.card.suit == suit }.shouldBeTrue()
+        }
+    }
+
+    @Test
+    fun replacing_a_board_card_releases_the_original_only_after_confirmation() = runTest(testDispatcher) {
+        val viewModel = readyCalculator()
+        val original = Card(CardSuit.DIAMONDS, "8", 8)
+        val replacement = Card(CardSuit.CLUBS, "6", 6)
+        setupCard(viewModel, CardRowType.BOARD, 2, original)
+        viewModel.onDispatch(EquityCalculatorAction.BottomSheetUpdate(true, CardRowType.BOARD, 2))
+        advanceUntilIdle()
+        viewModel.state.value.selectorInfo shouldBe SelectorInfo(CardRowType.BOARD, 2, original)
+
+        viewModel.onDispatch(EquityCalculatorAction.OnCardSelected(replacement))
+        advanceUntilIdle()
+        val pending = viewModel.state.value
+        pending.boardCards[2] shouldBe original
+        pending.deck.first { it.card == original }.disabled.shouldBeTrue()
+        pending.deck.first { it.card == replacement }.disabled.shouldBeFalse()
+
+        viewModel.onDispatch(EquityCalculatorAction.OnConfirmSelected)
+        advanceUntilIdle()
+        val confirmed = viewModel.state.value
+        confirmed.boardCards shouldBe listOf(null, null, replacement, null, null)
+        confirmed.deck.first { it.card == original }.disabled.shouldBeFalse()
+        confirmed.deck.first { it.card == replacement }.disabled.shouldBeTrue()
+        confirmed.showBottomSheet.shouldBeFalse()
+        confirmed.selectorInfo.shouldBeNull()
+    }
+
+    @Test
+    fun calculation_uses_board_order_skips_empty_slots_and_invalidates_odds_on_a_new_card() = runTest(testDispatcher) {
+        val viewModel = readyCalculator()
+        val first = Card(CardSuit.CLUBS, "4", 4)
+        val third = Card(CardSuit.DIAMONDS, "K", 13)
+        setupCard(viewModel, CardRowType.BOARD, 2, third)
+        setupCard(viewModel, CardRowType.BOARD, 0, first)
+        val hero = viewModel.state.value.heroCard.filterNotNull()
+        val villain = viewModel.state.value.villainCard.filterNotNull()
+        everySuspend {
+            calculatorUseCase.getResults(hero, listOf(first, third), villain, 50000)
+        } returns ApiResponse.Success(EvaluatorResponse(35000, 15000, 0))
+
+        viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
+        advanceUntilIdle()
+        viewModel.state.value.results.shouldNotBeNull().hero.status shouldBe HandStatus.FAVORITE
+        setupCard(viewModel, CardRowType.BOARD, 1, Card(CardSuit.HEARTS, "7", 7))
+        viewModel.state.value.results.shouldBeNull()
+        viewModel.state.value.calculateEnabled.shouldBeTrue()
+    }
+
+    @Test
+    fun failed_recalculation_clears_stale_odds_and_keeps_the_full_board_for_retry() = runTest(testDispatcher) {
+        val viewModel = readyCalculator()
+        for (index in 0..4) {
+            val rank = index + 2
+            setupCard(viewModel, CardRowType.BOARD, index, Card(CardSuit.CLUBS, rank.toString(), rank))
+        }
+        val ready = viewModel.state.value
+        val success = ApiResponse.Success(EvaluatorResponse(0, 0, 50000))
+        everySuspend { calculatorUseCase.getResults(any(), any(), any(), any()) } returns success
+        viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
+        advanceUntilIdle()
+        viewModel.state.value.results.shouldNotBeNull().hero.status shouldBe HandStatus.SPLIT
+
+        val response = CompletableDeferred<ApiResponse<EvaluatorResponse, Exception>>()
+        everySuspend { calculatorUseCase.getResults(any(), any(), any(), any()) } awaits response
+        viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
+        advanceUntilIdle()
+        viewModel.state.value.isCalculating.shouldBeTrue()
+        viewModel.state.value.results.shouldBeNull()
+
+        response.complete(ApiResponse.Error.NetworkError)
+        advanceUntilIdle()
+        viewModel.state.value shouldBe ready
+        viewModel.state.value.calculateEnabled.shouldBeTrue()
+
+        everySuspend { calculatorUseCase.getResults(any(), any(), any(), any()) } returns success
+        viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
+        advanceUntilIdle()
+        viewModel.state.value.isCalculating.shouldBeFalse()
+        viewModel.state.value.results.shouldNotBeNull().villain.status shouldBe HandStatus.SPLIT
+    }
+
+    private fun TestScope.readyCalculator(): EquityCalculatorViewModel {
         val viewModel = EquityCalculatorViewModel(calculatorUseCase)
         advanceUntilIdle()
 
@@ -264,28 +348,7 @@ class EquityCalculatorViewModelTest : BaseViewModelTest() {
         // Set up villain cards
         setupCard(viewModel, CardRowType.VILLAIN, 0, Card(CardSuit.SPADES, "Q", 12))
         setupCard(viewModel, CardRowType.VILLAIN, 1, Card(CardSuit.SPADES, "J", 11))
-
-        viewModel.state.value.calculateEnabled.shouldBeTrue()
-    }
-
-    @Test
-    fun sheetDisplayCards_returns_correct_suit_cards() = runTest(testDispatcher) {
-        val viewModel = EquityCalculatorViewModel(calculatorUseCase)
-        advanceUntilIdle()
-
-        viewModel.onDispatch(EquityCalculatorAction.UpdateSuit(CardSuit.HEARTS))
-        advanceUntilIdle()
-
-        val heartsCards = viewModel.state.value.sheetDisplayCards
-        heartsCards.size shouldBe 13
-        heartsCards.all { it.card.suit == CardSuit.HEARTS }.shouldBeTrue()
-
-        viewModel.onDispatch(EquityCalculatorAction.UpdateSuit(CardSuit.SPADES))
-        advanceUntilIdle()
-
-        val spadesCards = viewModel.state.value.sheetDisplayCards
-        spadesCards.size shouldBe 13
-        spadesCards.all { it.card.suit == CardSuit.SPADES }.shouldBeTrue()
+        return viewModel
     }
 
     private fun TestScope.setupCard(
