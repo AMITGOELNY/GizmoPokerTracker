@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -8,7 +7,12 @@ kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexplicit-backing-fields")
     }
-    jvmToolchain(libs.versions.jdk.get().toInt())
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(libs.versions.jdk.get().toInt()))
+    }
 }
 
 android {

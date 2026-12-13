@@ -18,7 +18,7 @@ scrapeIt = [
 jdk = "21"
 kotlin = "2.3.21"
 
-agp = "8.13.2"
+agp = "9.0.0"
 
 compose = "1.10.0"
 compose-plugin = "1.10.3"
@@ -164,7 +164,6 @@ mokkery-core = { module = "dev.mokkery:mokkery-core", version.ref = "mokkery" }
 mokkery-coroutines = { module = "dev.mokkery:mokkery-coroutines", version.ref = "mokkery" }
 
 [plugins]
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
