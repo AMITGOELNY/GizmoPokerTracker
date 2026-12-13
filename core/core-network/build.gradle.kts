@@ -20,8 +20,7 @@ kotlin {
             implementation(libs.ktor.client.ios)
         }
 
-        val desktopMain by getting
-        desktopMain.dependencies {
+        getByName("desktopMain").dependencies {
             implementation(libs.ktor.client.okhttp)
         }
     }

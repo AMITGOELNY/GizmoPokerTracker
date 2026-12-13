@@ -13,7 +13,7 @@ plugins {
 
 val referenceDb = layout.buildDirectory.file("reference.db")
 val migrationPath = layout.projectDirectory.dir("src/main/resources/db/migration")
-val migrationRunner by configurations.creating {
+val migrationRunner = configurations.create("migrationRunner") {
     isCanBeConsumed = false
     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
 }
@@ -206,13 +206,13 @@ val generateSchema = tasks.named<JooqGenerate>("generateSchemaJooq") {
     dependsOn("flywayMigrate")
 }
 
-val generateSharedModels by tasks.registering(Sync::class) {
+val generateSharedModels = tasks.register<Sync>("generateSharedModels") {
     from(generateSchema)
     include("**/common/models/**")
     into(project(":common").layout.buildDirectory.dir("generated-src/jooq/main"))
 }
 
-val generateServerRecords by tasks.registering(Sync::class) {
+val generateServerRecords = tasks.register<Sync>("generateServerRecords") {
     from(generateSchema)
     exclude("**/common/models/**")
     into(layout.buildDirectory.dir("generated-src/jooq/main"))
@@ -230,7 +230,7 @@ tasks.register("generateJooq") {
 tasks.getByName<JavaExec>("run") {
     environment(
         "DATABASE_URL",
-        properties["databaseUrl"] ?: environment["DATABASE_URL"]
+        providers.gradleProperty("databaseUrl").orNull ?: environment["DATABASE_URL"]
             ?: "sqlite:${rootDir.resolve("gizmopoker.db")}"
     )
     val localSecret = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))

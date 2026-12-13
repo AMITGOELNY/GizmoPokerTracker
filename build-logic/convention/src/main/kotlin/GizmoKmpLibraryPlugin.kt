@@ -27,7 +27,11 @@ class GizmoKmpLibraryPlugin : Plugin<Project> {
 
                 (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
                     namespace = "com.ghn.poker." + target.name.replace('-', '.')
-                    compileSdk = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
+                    compileSdk {
+                        version = release(libs.findVersion("android-compileSdk-major").get().requiredVersion.toInt()) {
+                            minorApiLevel = libs.findVersion("android-compileSdk-minor").get().requiredVersion.toInt()
+                        }
+                    }
                     minSdk = libs.findVersion("android-minSdk").get().requiredVersion.toInt()
                     androidResources { enable = true }
                     withHostTest {}
