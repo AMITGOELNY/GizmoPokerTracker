@@ -1,4 +1,4 @@
-name: Client CI
+name: CI
 
 on:
   workflow_dispatch:
@@ -18,8 +18,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [quality, android, desktop, apple]
-    runs-on: macos-latest
+        include:
+          - { target: quality, runner: macos-latest }
+          - { target: android, runner: macos-latest }
+          - { target: desktop, runner: macos-latest }
+          - { target: apple, runner: macos-latest }
+          - { target: server, runner: ubuntu-e2e }
+          - { target: linux, runner: ubuntu-e2e }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
       TARGET: ${{ matrix.target }}
@@ -48,19 +54,71 @@ jobs:
           ref: ${{ inputs.github_sha }}
           persist-credentials: false
 
-      - name: Verify commit and configure the Mac toolchain
+      - name: Verify checkout and platform
         shell: bash
         run: |
           set -euo pipefail
           [[ "$(git rev-parse HEAD)" == "$SHA" ]] || { echo "Unexpected checkout"; exit 1; }
+          if [[ "$TARGET" == server || "$TARGET" == linux ]]; then
+            [[ "$(uname -s)" == Linux ]] || { echo "Requires Linux"; exit 1; }
+            exit 0
+          fi
           [[ "$(uname -m)" == arm64 ]] || { echo "Requires Apple Silicon"; exit 1; }
           java_home=$(/usr/libexec/java_home -F -v 21)
           echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk}" >> "$GITHUB_ENV"
 
+      - name: Set up JDK 21 on Ubuntu
+        if: matrix.runner == 'ubuntu-e2e'
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
       - name: Run client check
+        if: matrix.runner == 'macos-latest'
         shell: bash
         run: bash .github/scripts/client-ci.sh "$TARGET" "$BUILD_MODE"
+
+      - name: Run Ubuntu checks
+        if: matrix.runner == 'ubuntu-e2e'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the DEB build out of the server timing tests on this shared host.
+          exec 9>"$HOME/.gizmo-ci.lock"
+          flock -w 1800 9
+          case "$TARGET" in
+            server)
+              bash .github/scripts/server-ci.sh
+              bash .github/scripts/test-server-image.sh
+              ;;
+            linux)
+              ./gradlew :composeApp:packageDeb
+              ;;
+            *) exit 2 ;;
+          esac
+
+      - name: Save server test and coverage reports
+        if: ${{ always() && matrix.target == 'server' }}
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3 for Gitea
+        with:
+          name: server-results
+          path: |
+            server/build/test-results/**/*.xml
+            server/build/reports/tests/
+            server/build/reports/kover/report.xml
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Save Linux installer
+        if: matrix.target == 'linux'
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3 for Gitea
+        with:
+          name: desktop-Linux
+          path: composeApp/build/compose/binaries/main/**/*.deb
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Save client test reports
         if: ${{ !cancelled() && (matrix.target == 'android' || matrix.target == 'desktop') }}
