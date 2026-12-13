@@ -15,9 +15,10 @@ fun SignUpScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val time = rememberUpdatedState(LaunchEnd)
-    VelvetScreen(time) {
+    VelvetScreen(time) { ready ->
         CredentialsForm(
             creating = true,
+            ready = ready,
             time = time,
             username = state.username,
             password = state.password,

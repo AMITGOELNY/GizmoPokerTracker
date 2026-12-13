@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Path
@@ -30,12 +32,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import gizmopoker.core.core_resources.generated.resources.app_name
 import gizmopoker.feature.feature_auth.generated.resources.Res
 import gizmopoker.feature.feature_auth.generated.resources.velvet_chip_base
@@ -51,8 +55,12 @@ import kotlin.math.sin
 import gizmopoker.core.core_resources.generated.resources.Res as CoreRes
 
 internal val Champagne = Color(0xFFECC889)
-internal const val LaunchEnd = 2500f
-private const val SplashHold = 1520f
+internal const val LiftStart = 1220
+internal const val LiftEnd = 2040
+internal const val FormStart = LiftEnd - 260
+internal const val RowStagger = 44
+internal const val RowDuration = 320
+internal const val LaunchEnd = FormStart + 5f * RowStagger + RowDuration
 
 // Pause on the complete lockup until the session check resolves. On a warm return
 // from registration or sign-out we start at the final frame.
@@ -61,7 +69,7 @@ internal fun rememberLaunchTime(launching: Boolean, onSplashFinished: () -> Unit
     val clock = remember { Animatable(if (launching) 0f else LaunchEnd) }
     val onFinished = rememberUpdatedState(onSplashFinished)
     LaunchedEffect(launching) {
-        val end = if (launching) SplashHold else LaunchEnd
+        val end = if (launching) LiftStart.toFloat() else LaunchEnd
         if (clock.value < end) {
             clock.animateTo(end, tween((end - clock.value).toInt(), easing = LinearEasing))
         }
@@ -77,7 +85,11 @@ internal fun Float.easeOut(): Float {
     return 1f - remaining * remaining * remaining * remaining
 }
 
-private fun Float.smooth() = this * this * (3f - 2f * this)
+// Zero velocity and acceleration at both ends, with no change of curve mid-lift.
+internal fun Float.liftProgress(): Float {
+    val u = between(LiftStart, LiftEnd).toDouble()
+    return (u * u * u * (10 + u * (6 * u - 15))).toFloat()
+}
 
 @Composable
 internal fun VelvetBackground() {
@@ -119,8 +131,24 @@ internal fun VelvetBackground() {
     )
 }
 
-// Artwork uses the proposal's 390-unit coordinate system. Only the drawing layer
-// reads the animation clock, so moving the stack doesn't recompose the text fields.
+private fun GraphicsLayerScope.positionArtwork(
+    viewportHeight: Dp,
+    progress: Float,
+    splashOffset: Float,
+    headerY: Float,
+    splashScale: Float,
+    headerScale: Float
+) {
+    val splash = minOf(size.width / 390f, viewportHeight.toPx() / 750f, 1.2.dp.toPx())
+    val header = size.height / 356f
+    val startY = viewportHeight.toPx() / 2 + splashOffset * splash
+    translationY = lerp(startY, headerY * header, progress) - size.height / 2
+    scaleX = lerp(splashScale * splash, headerScale * header, progress) / density
+    scaleY = scaleX
+}
+
+// Stop recording the chip artwork once the last sparkle settles. The lift only
+// changes the two layers' transforms, keeping subpixel positions throughout.
 @Composable
 internal fun VelvetHeader(time: State<Float>, viewportHeight: Dp, modifier: Modifier) {
     val chips = listOf(
@@ -130,31 +158,43 @@ internal fun VelvetHeader(time: State<Float>, viewportHeight: Dp, modifier: Modi
     )
     val wordmark = imageResource(Res.drawable.velvet_wordmark)
     val name = stringResource(CoreRes.string.app_name)
-    Canvas(modifier.semantics { contentDescription = name }) {
-        val t = time.value
-        val progress = t.between(1520, 2220).smooth()
-        val splash = minOf(size.width / 390f, viewportHeight.toPx() / 750f, 1.2.dp.toPx())
-        val login = size.height / 356f
-        fun blend(from: Float, to: Float) = from + (to - from) * progress
-
-        val chipY = blend(viewportHeight.toPx() / 2 - 102 * splash, 110 * login)
-        translate(size.width / 2, chipY) {
-            scale(blend(1.11f * splash, .93f * login), pivot = Offset.Zero) {
-                drawStack(chips, t)
+    val entryTime = remember(time) {
+        derivedStateOf { time.value.coerceAtMost(LiftStart.toFloat()) }
+    }
+    Box(modifier.semantics { contentDescription = name }) {
+        Canvas(
+            Modifier.fillMaxSize().graphicsLayer {
+                positionArtwork(
+                    viewportHeight, time.value.liftProgress(),
+                    splashOffset = -102f, headerY = 110f,
+                    splashScale = 1.11f, headerScale = .93f
+                )
+            }
+        ) {
+            translate(center.x, center.y) {
+                scale(density, pivot = Offset.Zero) { drawStack(chips, entryTime.value) }
             }
         }
-        val reveal = t.between(360, 1000)
-        val overshoot = reveal - 1f
-        val pop = 1f + 2.15f * overshoot * overshoot * overshoot + 1.15f * overshoot * overshoot
-        val brandY = blend(viewportHeight.toPx() / 2 + 95 * splash, 274 * login)
-        if (pop > 0f) {
-            translate(size.width / 2, brandY + 26 * (1 - reveal.easeOut()) * splash) {
-                scale(blend(1.22f * splash, login) * pop, pivot = Offset.Zero) {
+        Canvas(
+            Modifier.fillMaxSize().graphicsLayer {
+                val t = time.value
+                val reveal = t.between(360, 1000)
+                val overshoot = reveal - 1f
+                val pop = 1f + 2.15f * overshoot * overshoot * overshoot + 1.15f * overshoot * overshoot
+                positionArtwork(
+                    viewportHeight, t.liftProgress(),
+                    splashOffset = 95 + 26 * (1 - reveal.easeOut()), headerY = 274f,
+                    splashScale = 1.22f * pop, headerScale = 1f
+                )
+                alpha = (2 * reveal).coerceAtMost(1f)
+            }
+        ) {
+            translate(center.x, center.y) {
+                scale(density, pivot = Offset.Zero) {
                     drawImage(
                         wordmark,
                         dstOffset = IntOffset(-127, -50),
                         dstSize = IntSize(254, 100),
-                        alpha = (2 * reveal).coerceAtMost(1f),
                         filterQuality = FilterQuality.Medium
                     )
                 }
@@ -193,8 +233,8 @@ private fun DrawScope.drawStack(chips: List<ImageBitmap>, t: Float) {
             }
         }
     }
-    if (t in 780f..1480f) {
-        val x = t.between(780, 1480) * 360 - 180
+    if (t in 690f..1190f) {
+        val x = t.between(690, 1190) * 360 - 180
         val shine = Brush.linearGradient(
             listOf(Color.Transparent, Color(0x68FFFEEE), Color.Transparent),
             Offset(x - 47, -10f),
@@ -207,8 +247,8 @@ private fun DrawScope.drawStack(chips: List<ImageBitmap>, t: Float) {
         }
     }
     fun sparkle(index: Int, x: Float, y: Float, radius: Float) {
-        val start = 520 + index * 58
-        val progress = t.between(start, start + 700)
+        val start = 470 + index * 40
+        val progress = t.between(start, start + 550)
         val intensity = sin(progress * PI).toFloat() + if (index < 4) .55f * progress else 0f
         if (intensity <= .001f) return
         val halo = Brush.radialGradient(listOf(Color(0x77FFCF69), Color.Transparent), Offset(x, y), radius * 2)

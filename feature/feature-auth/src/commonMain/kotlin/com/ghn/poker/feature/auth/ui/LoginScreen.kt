@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -103,9 +104,10 @@ fun LoginScreen(
 ) {
     val time = rememberLaunchTime(launching, onSplashScreenFinished)
     val state by viewModel.state.collectAsState()
-    VelvetScreen(time) {
+    VelvetScreen(time) { ready ->
         CredentialsForm(
             creating = false,
+            ready = ready,
             time = time,
             username = state.username,
             password = state.password,
@@ -120,9 +122,8 @@ fun LoginScreen(
 }
 
 @Composable
-internal fun VelvetScreen(time: State<Float>, form: @Composable () -> Unit) {
-    val showCaption by remember(time) { derivedStateOf { time.value < 1740 } }
-    val showForm by remember(time) { derivedStateOf { time.value >= 1950 } }
+internal fun VelvetScreen(time: State<Float>, form: @Composable (Boolean) -> Unit) {
+    val ready by remember(time) { derivedStateOf { time.value >= LaunchEnd } }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         VelvetBackground()
         BoxWithConstraints(
@@ -132,21 +133,23 @@ internal fun VelvetScreen(time: State<Float>, form: @Composable () -> Unit) {
             val header = minOf(maxWidth * .92f, (viewport - 390.dp).coerceIn(120.dp, 380.dp))
             val topSpace = ((viewport - header - 390.dp) / 2).coerceAtLeast(0.dp)
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState(), enabled = ready),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(topSpace))
                 VelvetHeader(time, viewport - topSpace * 2, Modifier.fillMaxWidth().height(header))
-                if (showForm) form()
+                // Build and measure the fields before the first animation frame. Inserting
+                // Material text fields halfway through the lift blocks the UI thread.
+                Box(if (ready) Modifier else Modifier.clearAndSetSemantics {}) { form(ready) }
             }
-            if (showCaption) {
+            if (!ready) {
                 val offset = minOf(viewport * .25f, maxWidth * .49f, 225.dp)
                 Text(
                     text = stringResource(Res.string.session_tracker),
                     modifier = Modifier.align(Alignment.Center).graphicsLayer {
                         val t = time.value
-                        val enter = t.between(680, 1110)
-                        val exit = t.between(1500, 1740)
+                        val enter = t.between(600, 960)
+                        val exit = t.between(LiftStart, LiftStart + 240)
                         alpha = enter * (1 - exit)
                         translationY = offset.toPx() + (15 * (1 - enter.easeOut()) - 24 * exit).dp.toPx()
                     },
@@ -162,8 +165,8 @@ internal fun VelvetScreen(time: State<Float>, form: @Composable () -> Unit) {
 }
 
 private fun Modifier.reveal(time: State<Float>, index: Int) = graphicsLayer {
-    val start = 1960 + index * 44
-    val progress = time.value.between(start, start + 320).easeOut()
+    val start = FormStart + index * RowStagger
+    val progress = time.value.between(start, start + RowDuration).easeOut()
     alpha = progress
     translationY = 55.dp.toPx() * (1 - progress)
 }
@@ -171,6 +174,7 @@ private fun Modifier.reveal(time: State<Float>, index: Int) = graphicsLayer {
 @Composable
 internal fun CredentialsForm(
     creating: Boolean,
+    ready: Boolean,
     time: State<Float>,
     username: String,
     password: String,
@@ -182,10 +186,11 @@ internal fun CredentialsForm(
     onSwitch: () -> Unit
 ) {
     val focus = LocalFocusManager.current
+    val enabled = ready && !loading
     var visible by remember { mutableStateOf(false) }
     var missing by remember(username, password) { mutableStateOf(false) }
     fun submit() {
-        if (loading) return
+        if (!enabled) return
         missing = username.isBlank() || password.isEmpty()
         if (!missing) {
             visible = false
@@ -200,10 +205,13 @@ internal fun CredentialsForm(
         disabledTextColor = Hint,
         focusedBorderColor = Champagne,
         unfocusedBorderColor = Color(0x40E0DBBE),
+        disabledBorderColor = Color(0x40E0DBBE),
         focusedContainerColor = Color(0x15FFFFFF),
         unfocusedContainerColor = Color(0x0CFFFFFF),
+        disabledContainerColor = Color(0x0CFFFFFF),
         focusedPlaceholderColor = Hint,
         unfocusedPlaceholderColor = Hint,
+        disabledPlaceholderColor = Hint,
         cursorColor = Champagne
     )
     val action = stringResource(if (creating) Res.string.create_account else Res.string.sign_in)
@@ -226,7 +234,7 @@ internal fun CredentialsForm(
             value = username,
             onValueChange = onUsernameChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).reveal(time, 1),
-            enabled = !loading,
+            enabled = enabled,
             singleLine = true,
             placeholder = { Text(stringResource(Res.string.username)) },
             textStyle = LocalTextStyle.current.copy(fontSize = 17.sp),
@@ -241,13 +249,13 @@ internal fun CredentialsForm(
             value = password,
             onValueChange = onPasswordChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).reveal(time, 2),
-            enabled = !loading,
+            enabled = enabled,
             singleLine = true,
             placeholder = { Text(stringResource(Res.string.password)) },
             textStyle = LocalTextStyle.current.copy(fontSize = 17.sp),
             leadingIcon = { Icon(Icons.Outlined.Lock, null, tint = Champagne, modifier = Modifier.size(21.dp)) },
             trailingIcon = {
-                IconButton(onClick = { visible = !visible }, enabled = !loading) {
+                IconButton(onClick = { visible = !visible }, enabled = enabled) {
                     Icon(
                         imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = stringResource(if (visible) Res.string.hide_password else Res.string.show_password),
@@ -281,7 +289,7 @@ internal fun CredentialsForm(
         Box(
             modifier = Modifier.fillMaxWidth().reveal(time, 4).clip(FieldShape)
                 .background(GoldFill)
-                .clickable(enabled = !loading, role = Role.Button) { submit() }
+                .clickable(enabled = enabled, role = Role.Button) { submit() }
                 .heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -310,7 +318,7 @@ internal fun CredentialsForm(
                 color = Hint,
                 fontSize = 15.sp
             )
-            TextButton(onClick = onSwitch, enabled = !loading) {
+            TextButton(onClick = onSwitch, enabled = enabled) {
                 Text(
                     stringResource(if (creating) Res.string.sign_in else Res.string.create_account),
                     color = Champagne,
