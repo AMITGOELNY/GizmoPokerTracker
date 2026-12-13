@@ -50,5 +50,8 @@ dependencies {
     implementation(libs.cmp.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.koin.core)
+    constraints {
+        implementation(libs.lifecycle.runtime.compose)
+    }
     debugImplementation(libs.compose.ui.tooling)
 }

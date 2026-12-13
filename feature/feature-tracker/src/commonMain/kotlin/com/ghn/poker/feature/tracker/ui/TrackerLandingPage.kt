@@ -45,10 +45,9 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -194,16 +193,16 @@ internal fun TrackerLandingPageContent(
                 }
 
                 // Tab Row
-                TabRow(
+                PrimaryTabRow(
                     selectedTabIndex = tabIndex,
                     containerColor = Color.Transparent,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Dimens.grid_2),
-                    indicator = { tabPositions ->
+                    indicator = {
                         Box(
                             modifier = Modifier
-                                .tabIndicatorOffset(tabPositions[tabIndex])
+                                .tabIndicatorOffset(tabIndex)
                                 .height(3.dp)
                                 .padding(horizontal = 28.dp)
                                 .clip(GizmoShapes.navIndicator)

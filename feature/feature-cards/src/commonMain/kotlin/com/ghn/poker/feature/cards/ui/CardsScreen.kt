@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -50,14 +49,14 @@ fun CardsScreen() {
     ) { padding ->
 
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(
+            PrimaryTabRow(
                 selectedTabIndex = tabIndex,
                 containerColor = MaterialTheme.colorScheme.background,
                 modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.grid_1),
-                indicator = { tabPositions ->
+                indicator = {
                     Box(
                         modifier = Modifier
-                            .tabIndicatorOffset(tabPositions[tabIndex])
+                            .tabIndicatorOffset(tabIndex)
                             .height(Dimens.grid_0_5)
                             .background(color = Color(0xFFFF6861))
                     )
