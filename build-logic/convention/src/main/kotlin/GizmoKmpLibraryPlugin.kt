@@ -50,14 +50,11 @@ class GizmoKmpLibraryPlugin : Plugin<Project> {
                 sourceSets.all {
                     languageSettings {
                         optIn("kotlin.time.ExperimentalTime")
-                        languageVersion = "2.2"
-                        apiVersion = "2.2"
                     }
                 }
 
                 compilerOptions {
                     freeCompilerArgs.add("-Xexpect-actual-classes")
-                    freeCompilerArgs.add("-Xexplicit-backing-fields")
                 }
             }
         }
