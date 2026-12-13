@@ -77,14 +77,11 @@ kotlin {
                 optIn("androidx.compose.material3.ExperimentalMaterial3Api")
                 optIn("kotlin.time.ExperimentalTime")
 
-                languageVersion = "2.2"
-                apiVersion = "2.2"
             }
 
             compilerOptions {
                 // Common compiler options applied to all Kotlin source sets
                 freeCompilerArgs.add("-Xexpect-actual-classes")
-                freeCompilerArgs.add("-Xexplicit-backing-fields")
             }
         }
 
@@ -97,11 +94,6 @@ kotlin {
         }
 
         commonMain {
-            languageSettings {
-                languageVersion = "2.2"
-                apiVersion = "2.2"
-            }
-
             dependencies {
                 implementation(project(":common"))
                 // Core modules

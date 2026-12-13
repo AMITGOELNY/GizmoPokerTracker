@@ -27,11 +27,6 @@ kotlin {
                     .builtBy(":server:generateSharedModels")
             )
 
-            languageSettings {
-                languageVersion = "2.2"
-                apiVersion = "2.2"
-            }
-
             dependencies {
                 api(libs.datetime)
                 implementation(libs.kotlinx.serialization.json)

@@ -4,10 +4,9 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 pluginManagement {
     includeBuild("build-logic")
     repositories {
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         google()
-        gradlePluginPortal()
         mavenCentral()
+        gradlePluginPortal()
     }
 }
 
@@ -16,7 +15,6 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven("https://jogamp.org/deployment/maven")
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     }
 }
 
