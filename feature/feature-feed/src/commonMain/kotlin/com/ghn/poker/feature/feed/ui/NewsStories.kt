@@ -72,9 +72,9 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
         }
     ) { page ->
         val story = stories[page]
-        val shape = RoundedCornerShape(24.dp)
+        val shape = RoundedCornerShape(20.dp)
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 250.dp).clip(shape)
+            Modifier.fillMaxWidth().clip(shape)
                 .border(1.dp, Gold.copy(.28f), shape)
                 .clickable(role = Role.Button) { onOpen(story.link) }
         ) {
@@ -98,9 +98,12 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
                     )
                 )
             )
-            Column(Modifier.fillMaxWidth().heightIn(min = 250.dp).padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = 200.dp).padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
                 Row(
-                    Modifier.background(Inkwell.copy(.93f), CircleShape).padding(horizontal = 11.dp, vertical = 5.dp),
+                    Modifier.background(Inkwell.copy(.93f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
@@ -114,14 +117,14 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
                         color = Gold
                     )
                 }
-                Column(Modifier.padding(top = 44.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     StoryCredit(story)
                     Text(
                         story.title,
                         fontFamily = FontFamily.Serif,
-                        fontSize = 24.sp,
-                        lineHeight = 28.sp,
-                        maxLines = 4,
+                        fontSize = 22.sp,
+                        lineHeight = 25.sp,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         color = Ivory
                     )
@@ -131,7 +134,7 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
     }
     if (stories.size > 1) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 12.dp),
+            Modifier.fillMaxWidth().padding(top = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
         ) {
             repeat(stories.size) { index ->

@@ -149,7 +149,7 @@ private fun NewsList(
                 item {
                     Text(
                         stringResource(Res.string.more_stories),
-                        Modifier.padding(start = 21.dp, top = 14.dp),
+                        Modifier.padding(start = 21.dp, top = 10.dp),
                         fontFamily = FontFamily.Serif,
                         color = Ivory,
                         fontSize = 23.sp
