@@ -48,7 +48,7 @@ ktor = "3.6.2"
 
 # Server
 flyway = "13.14.0"
-jooq = "3.20.10"
+jooq = "3.21.10"
 logbackVersion = "1.4.11"
 jetbrainsKotlinJvm = "1.9.0"
 rssparser = "6.2.0"
@@ -165,7 +165,7 @@ android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 jetbrainsCompose = { id = "org.jetbrains.compose", version.ref = "compose-plugin" }
 jetbrainsKotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-jooq = { id = "nu.studer.jooq", version = "10.1.1" }
+jooq = { id = "nu.studer.jooq", version = "10.2.1" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kover = { id = "org.jetbrains.kotlinx.kover", version = "0.9.11" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "15.0.1" }
