@@ -38,7 +38,7 @@ internal fun CardFace(card: Card, modifier: Modifier = Modifier) {
             .border(1.dp, Color(0xFFE2CDA7), EquityCardShape)
     ) {
         // Keep the indices proportional to the printed face, including at large system font scales.
-        val rankSize = with(LocalDensity.current) { (maxWidth * .35f).toSp() }
+        val rankSize = with(LocalDensity.current) { (maxWidth * .27f).toSp() }
         // Match the heart's visible height across vectors with different amounts of padding.
         val suitSize = when (card.suit) {
             CardSuit.HEARTS -> .405f
@@ -50,7 +50,7 @@ internal fun CardFace(card: Card, modifier: Modifier = Modifier) {
             Text(
                 card.name,
                 Modifier.align(if (corner == 0) Alignment.TopStart else Alignment.BottomEnd)
-                    .rotate(corner * 180f).padding(horizontal = 3.dp),
+                    .rotate(corner * 180f).padding(horizontal = 4.dp, vertical = 2.dp),
                 color = ink,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
