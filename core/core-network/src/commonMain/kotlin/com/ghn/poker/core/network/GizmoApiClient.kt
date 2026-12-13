@@ -26,12 +26,10 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
-import org.koin.core.annotation.Single
 import io.ktor.client.plugins.logging.Logger as KtorLogger
 
 private const val BASE_URL = "gizmopoker.online"
 
-@Single([GizmoApiClient::class])
 class GizmoApiClient(
     httpClient: HttpClient,
     private val preferenceManager: PreferenceManager

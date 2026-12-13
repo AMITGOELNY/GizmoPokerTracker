@@ -5,9 +5,7 @@ import com.ghn.gizmodb.common.models.EvaluatorResponse
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.cards.data.sources.remote.EvaluatorRemoteDataSource
 import com.ghn.poker.feature.cards.domain.repository.HandEvaluatorRepository
-import org.koin.core.annotation.Single
 
-@Single([HandEvaluatorRepository::class])
 class HandEvaluatorRepositoryImpl(
     private val evaluatorRemoteDataSource: EvaluatorRemoteDataSource
 ) : HandEvaluatorRepository {

@@ -10,7 +10,6 @@ import com.ghn.poker.core.network.safeRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import org.koin.core.annotation.Single
 
 interface EvaluatorRemoteDataSource {
     suspend fun evaluate(
@@ -23,7 +22,6 @@ interface EvaluatorRemoteDataSource {
     suspend fun getFiveCardRank(heroCards: List<Card>): ApiResponse<Short, Exception>
 }
 
-@Single([EvaluatorRemoteDataSource::class])
 internal class EvaluatorRemoteDataSourceImpl(
     private val apiClient: GizmoApiClient
 ) : EvaluatorRemoteDataSource {

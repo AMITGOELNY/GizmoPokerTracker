@@ -7,6 +7,7 @@ import com.ghn.poker.core.preferences.DEFAULT_SETTINGS_NAME
 import com.ghn.poker.core.preferences.ENCRYPTED_SETTINGS_NAME
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.PreferencesSettings
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -27,7 +28,7 @@ internal actual val platformModule: Module = module {
         }
     }
 
-    single {
+    single<HttpClientEngine> {
         OkHttp.create {
             config { retryOnConnectionFailure(true) }
         }

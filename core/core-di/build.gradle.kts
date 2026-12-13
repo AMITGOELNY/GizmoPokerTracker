@@ -10,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.koin.core)
-            api(libs.koin.annotations)
         }
     }
 }

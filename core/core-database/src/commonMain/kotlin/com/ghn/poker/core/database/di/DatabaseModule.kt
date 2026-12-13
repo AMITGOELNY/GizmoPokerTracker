@@ -1,8 +1,10 @@
 package com.ghn.poker.core.database.di
 
-import org.koin.core.annotation.ComponentScan
-import org.koin.core.annotation.Module
+import com.ghn.poker.core.database.DatabaseProvider
+import com.ghn.poker.core.database.SessionDao
+import org.koin.dsl.module
 
-@Module
-@ComponentScan("com.ghn.poker.core.database")
-class DatabaseModule
+val databaseModule = module {
+    single { DatabaseProvider(get()) }
+    single { SessionDao(get()) }
+}

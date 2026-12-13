@@ -1,13 +1,11 @@
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.ksp)
 //    alias(libs.plugins.mokkery)
     alias(libs.plugins.serialization)
 }
@@ -86,6 +84,12 @@ kotlin {
         }
 
         val desktopMain by getting
+        val desktopTest by getting
+        desktopTest.dependencies {
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.multiplatform.settings.test)
+        }
 
         commonMain {
             languageSettings {
@@ -135,7 +139,6 @@ kotlin {
                 api(libs.koin.compose)
                 api(libs.koin.compose.viewmodel)
                 api(libs.koin.core)
-                implementation(libs.koin.annotations)
 
                 api(libs.bundles.common.ktor)
                 implementation(libs.multiplatform.settings)
@@ -189,36 +192,6 @@ kotlin {
             api(project(":feature:feature-cards"))
         }
     }
-}
-
-ksp {
-    arg("KOIN_USE_COMPOSE_VIEWMODEL", "true")
-}
-
-dependencies {
-    add("kspCommonMainMetadata", libs.koin.compiler)
-    add("kspAndroid", libs.koin.compiler)
-    add("kspIosX64", libs.koin.compiler)
-    add("kspIosArm64", libs.koin.compiler)
-    add("kspIosSimulatorArm64", libs.koin.compiler)
-}
-
-tasks.withType<KotlinCompilationTask<*>>().configureEach {
-    if (name != "kspCommonMainKotlinMetadata") {
-        dependsOn("kspCommonMainKotlinMetadata")
-    }
-}
-
-// Fix KSP task dependencies to prevent implicit dependency warnings
-tasks.configureEach {
-    if (name.startsWith("ksp") && name != "kspCommonMainKotlinMetadata") {
-        dependsOn("kspCommonMainKotlinMetadata")
-    }
-}
-
-// Koin Annotation Config
-kotlin.sourceSets.commonMain {
-    kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
 }
 
 android {

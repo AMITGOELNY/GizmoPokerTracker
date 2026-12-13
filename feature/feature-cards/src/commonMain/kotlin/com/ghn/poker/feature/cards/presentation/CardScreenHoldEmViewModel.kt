@@ -14,11 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.koin.android.annotation.KoinViewModel
 
-// TODO: Migrate to MviViewModel base class once Koin annotations (currently 2.3.3)
-//  properly supports iOS targets with IR linking for classes inheriting from generic base classes.
-@KoinViewModel
 class CardScreenHoldEmViewModel(
     private val fiveCardSimulatedEvaluationUseCase: FiveCardSimulatedEvaluationUseCase
 ) : ViewModel() {

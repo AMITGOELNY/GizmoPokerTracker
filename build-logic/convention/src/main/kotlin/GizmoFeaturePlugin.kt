@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * Convention plugin for feature modules.
- * Combines KMP library, Compose, and Koin KSP plugins with feature-specific dependencies.
+ * Combines KMP library, Compose, and Koin dependencies with feature-specific dependencies.
  */
 class GizmoFeaturePlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -15,7 +15,6 @@ class GizmoFeaturePlugin : Plugin<Project> {
             with(pluginManager) {
                 apply("gizmo.kmp.library")
                 apply("gizmo.compose")
-                apply("gizmo.koin.ksp")
                 apply("org.jetbrains.kotlin.plugin.serialization")
             }
 

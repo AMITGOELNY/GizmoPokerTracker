@@ -10,6 +10,7 @@ import com.russhwolf.settings.ExperimentalSettingsImplementation
 import com.russhwolf.settings.KeychainSettings
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.ObservableSettings
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.darwin.Darwin
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -21,7 +22,7 @@ private const val DB_NAME = "GizmoPokerDb"
 @OptIn(ExperimentalSettingsImplementation::class)
 internal actual val platformModule: Module = module {
     single<SqlDriver> { NativeSqliteDriver(GizmoPokerDb.Schema, DB_NAME) }
-    single { Darwin.create { } }
+    single<HttpClientEngine> { Darwin.create { } }
 
     single<ObservableSettings>(named(ENCRYPTED_SETTINGS_NAME)) {
         KeychainSettings(service = ENCRYPTED_SETTINGS_NAME).asObservableSettings()

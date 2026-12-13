@@ -8,9 +8,7 @@ import com.ghn.poker.feature.tracker.domain.model.SessionData
 import com.ghn.poker.feature.tracker.domain.repository.SessionRepository
 import com.ghn.poker.feature.tracker.domain.usecase.SessionUseCase
 import kotlinx.datetime.LocalDateTime
-import org.koin.core.annotation.Factory
 
-@Factory([SessionUseCase::class])
 class SessionUseCaseImpl(
     private val sessionRepository: SessionRepository
 ) : SessionUseCase {

@@ -6,13 +6,11 @@ import com.ghn.poker.core.network.GizmoApiClient
 import com.ghn.poker.core.network.safeRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import org.koin.core.annotation.Single
 
 interface FeedRemoteDataSource {
     suspend fun getFeed(): ApiResponse<List<FeedDTO>, Exception>
 }
 
-@Single([FeedRemoteDataSource::class])
 internal class FeedRemoteDataSourceImpl(
     private val apiClient: GizmoApiClient
 ) : FeedRemoteDataSource {

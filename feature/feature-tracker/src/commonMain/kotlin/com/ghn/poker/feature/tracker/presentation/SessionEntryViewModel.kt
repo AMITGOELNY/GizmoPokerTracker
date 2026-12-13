@@ -20,12 +20,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import org.koin.android.annotation.KoinViewModel
 import kotlin.time.Clock
 
-// TODO: Migrate to MviViewModel base class once Koin annotations (currently 2.3.3)
-//  properly supports iOS targets with IR linking for classes inheriting from generic base classes.
-@KoinViewModel
 class SessionEntryViewModel(
     private val useCase: SessionUseCase
 ) : ViewModel() {

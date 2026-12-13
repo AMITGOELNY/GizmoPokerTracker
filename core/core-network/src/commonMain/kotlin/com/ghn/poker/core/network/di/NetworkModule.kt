@@ -1,8 +1,8 @@
 package com.ghn.poker.core.network.di
 
-import org.koin.core.annotation.ComponentScan
-import org.koin.core.annotation.Module
+import com.ghn.poker.core.network.GizmoApiClient
+import org.koin.dsl.module
 
-@Module
-@ComponentScan("com.ghn.poker.core.network")
-class NetworkModule
+val networkModule = module {
+    single { GizmoApiClient(get(), get()) }
+}

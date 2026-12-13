@@ -1,8 +1,13 @@
 package com.ghn.poker.core.preferences.di
 
-import org.koin.core.annotation.ComponentScan
-import org.koin.core.annotation.Module
+import com.ghn.poker.core.preferences.DEFAULT_SETTINGS_NAME
+import com.ghn.poker.core.preferences.ENCRYPTED_SETTINGS_NAME
+import com.ghn.poker.core.preferences.PreferenceManager
+import com.ghn.poker.core.preferences.PrefsManager
+import org.koin.core.qualifier.named
+import org.koin.dsl.bind
+import org.koin.dsl.module
 
-@Module
-@ComponentScan("com.ghn.poker.core.preferences")
-class PreferencesModule
+val preferencesModule = module {
+    single { PrefsManager(get(named(ENCRYPTED_SETTINGS_NAME)), get(named(DEFAULT_SETTINGS_NAME))) } bind PreferenceManager::class
+}
