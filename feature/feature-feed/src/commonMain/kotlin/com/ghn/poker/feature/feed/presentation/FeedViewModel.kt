@@ -38,67 +38,37 @@ class FeedViewModel(
 
     private suspend fun handleAction(action: FeedAction) {
         when (action) {
-            FeedAction.Init -> getFeed()
+            FeedAction.Init -> getFeed(refresh = false)
+            FeedAction.Refresh -> getFeed(refresh = true)
             is FeedAction.OnTabItemClick -> state.update { it.copy(tabIndex = action.index) }
-            FeedAction.Refresh -> refresh()
         }
     }
 
-    private suspend fun getFeed() {
-        when (val result = feedUseCase.getFeed()) {
+    private suspend fun getFeed(refresh: Boolean) {
+        state.update {
+            if (refresh) it.copy(isRefreshing = true) else it.copy(feed = LoadableDataState.Loading)
+        }
+        val feed = when (val result = feedUseCase.getFeed()) {
             is ApiResponse.Error -> {
                 Logger.e { "Rss fetch failed $result" }
-                state.update { it.copy(feed = LoadableDataState.Error) }
+                if (refresh && state.value.feed.isLoaded) state.value.feed else LoadableDataState.Error
             }
 
             is ApiResponse.Success -> {
-                Logger.d { "Rss fetch success ${result.body}" }
-                val group = result.body.groupBy { it.category }
-                val articles = group.getOrElse(NewsCategory.NEWS) { emptyList() }
-                val strategy = group.getOrElse(NewsCategory.STRATEGY) { emptyList() }
-                state.update {
-                    it.copy(
-                        feed = LoadableDataState.Loaded(
-                            FeedsContainer(
-                                featured = articles.take(7),
-                                items = articles,
-                                articles = articles.drop(7),
-                                strategy = strategy
-                            )
-                        )
-                    )
+                val groups = result.body.groupBy { it.category }
+                val news = groups[NewsCategory.NEWS].orEmpty()
+                val strategy = groups[NewsCategory.STRATEGY].orEmpty()
+                if (news.isEmpty() && strategy.isEmpty()) {
+                    LoadableDataState.Empty
+                } else {
+                    LoadableDataState.Loaded(FeedsContainer(news, strategy))
                 }
             }
         }
-    }
-
-    private suspend fun refresh() {
-        state.update { it.copy(isRefreshing = true) }
-        when (val result = feedUseCase.getFeed()) {
-            is ApiResponse.Error -> {
-                Logger.e { "Rss refresh failed $result" }
-            }
-
-            is ApiResponse.Success -> {
-                Logger.d { "Rss refresh success ${result.body}" }
-                val group = result.body.groupBy { it.category }
-                val articles = group.getOrElse(NewsCategory.NEWS) { emptyList() }
-                val strategy = group.getOrElse(NewsCategory.STRATEGY) { emptyList() }
-                state.update {
-                    it.copy(
-                        feed = LoadableDataState.Loaded(
-                            FeedsContainer(
-                                featured = articles.take(7),
-                                items = articles,
-                                articles = articles.drop(7),
-                                strategy = strategy
-                            )
-                        )
-                    )
-                }
-            }
+        state.update {
+            val onlyStrategy = feed.dataOrNull?.items?.isEmpty() == true
+            it.copy(feed = feed, isRefreshing = false, tabIndex = if (onlyStrategy) 1 else it.tabIndex)
         }
-        state.update { it.copy(isRefreshing = false) }
     }
 }
 
@@ -107,6 +77,8 @@ data class FeedState(
     val feed: LoadableDataState<FeedsContainer> = LoadableDataState.Loading,
     val isRefreshing: Boolean = false
 ) {
+    fun stories(compact: Boolean): List<FeedItem> = if (compact && tabIndex == 0) feed.dataOrNull?.items.orEmpty() else selectedFeed
+
     val selectedFeed: List<FeedItem>
         get() {
             if (feed !is LoadableDataState.Loaded) return emptyList()
@@ -115,11 +87,13 @@ data class FeedState(
 }
 
 data class FeedsContainer(
-    val featured: List<FeedItem>,
     val items: List<FeedItem>,
-    val articles: List<FeedItem>,
     val strategy: List<FeedItem>,
-)
+) {
+    // Keep a list below the cover even on days with only a handful of stories.
+    val featured = items.take((items.size - 1).coerceIn(1, 7))
+    val articles = items.drop(featured.size)
+}
 
 sealed interface FeedAction {
     data object Init : FeedAction

@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.ghn.poker.core.ui.components.Velvet.Gold
+import com.ghn.poker.core.ui.components.Velvet.Ivory
 import gizmopoker.core.core_resources.generated.resources.Res
 import gizmopoker.core.core_resources.generated.resources.velvet_chip_base
 import gizmopoker.core.core_resources.generated.resources.velvet_chip_middle

@@ -14,8 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ghn.gizmodb.common.models.Venue
 import com.ghn.poker.core.ui.components.GizmoLoadingIndicator
+import com.ghn.poker.core.ui.components.Velvet.Ivory
+import com.ghn.poker.core.ui.components.Velvet.Mist
+import com.ghn.poker.core.ui.components.VelvetSurface
 import com.ghn.poker.core.ui.preview.SurfacePreview
 import com.ghn.poker.feature.tracker.domain.model.SessionData
 import com.ghn.poker.feature.tracker.presentation.LoadableDataState
@@ -33,22 +34,14 @@ import com.ghn.poker.feature.tracker.presentation.SessionListViewModel
 import gizmopoker.core.core_resources.generated.resources.app_name
 import gizmopoker.core.core_resources.generated.resources.connection_issue
 import gizmopoker.core.core_resources.generated.resources.try_again
-import gizmopoker.core.core_resources.generated.resources.velvet_felt
 import gizmopoker.core.core_resources.generated.resources.velvet_wordmark
 import gizmopoker.feature.feature_tracker.generated.resources.*
-import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import gizmopoker.core.core_resources.generated.resources.Res as CoreRes
-
-internal val Gold = Color(0xFFF4D497)
-internal val Ivory = Color(0xFFFFF5DF)
-internal val Mist = Color(0xFFB2C7BF)
-internal val Inkwell = Color(0xFF071B19)
-internal val Hairline = Color(0x20F4D497)
 
 @Composable
 fun TrackerLandingPage(
@@ -71,52 +64,35 @@ internal fun TrackerLandingPageContent(
 ) {
     val sessions = sessionsState.dataOrNull.orEmpty()
     val firstVisit = sessions.isEmpty() && (sessionsState.isLoaded || sessionsState == LoadableDataState.Empty)
-    val felt = imageResource(CoreRes.drawable.velvet_felt)
-    Box(
-        Modifier.fillMaxSize().drawWithCache {
-            val glow = Brush.radialGradient(
-                listOf(Color(0xFF10604C), Color(0xFF073E34), Color(0xFF032622), Color(0xFF021413)),
-                center = Offset(size.width * .47f, if (firstVisit) size.height * .34f else 0f),
-                radius = 580.dp.toPx()
+    VelvetSurface(centerGlow = firstVisit) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp),
+            horizontalArrangement = if (firstVisit) Arrangement.Center else Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painterResource(CoreRes.drawable.velvet_wordmark),
+                stringResource(CoreRes.string.app_name),
+                Modifier.width(if (firstVisit) 132.dp else 100.dp).aspectRatio(2.54f)
             )
-            val grain = ShaderBrush(ImageShader(felt, TileMode.Repeated, TileMode.Repeated))
-            onDrawBehind {
-                drawRect(glow)
-                drawRect(grain, alpha = .048f)
+            if (!firstVisit) {
+                HomeButton(stringResource(Res.string.log_session), onCreateSessionClick)
             }
-        },
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(Modifier.widthIn(max = 680.dp).fillMaxSize().statusBarsPadding().displayCutoutPadding()) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp),
-                horizontalArrangement = if (firstVisit) Arrangement.Center else Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painterResource(CoreRes.drawable.velvet_wordmark),
-                    stringResource(CoreRes.string.app_name),
-                    Modifier.width(if (firstVisit) 132.dp else 100.dp).aspectRatio(2.54f)
+        }
+        when {
+            sessionsState.isLoading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+                GizmoLoadingIndicator()
+            }
+
+            firstVisit || sessionsState == LoadableDataState.Error -> BoxWithConstraints {
+                WelcomeMessage(
+                    isError = !firstVisit,
+                    artModifier = Modifier.widthIn(max = (maxHeight * .58f).coerceIn(210.dp, 460.dp)),
+                    onClick = if (firstVisit) onCreateSessionClick else onRetry
                 )
-                if (!firstVisit) {
-                    HomeButton(stringResource(Res.string.log_session), onCreateSessionClick)
-                }
             }
-            when {
-                sessionsState.isLoading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    GizmoLoadingIndicator()
-                }
 
-                firstVisit || sessionsState == LoadableDataState.Error -> BoxWithConstraints {
-                    WelcomeMessage(
-                        isError = !firstVisit,
-                        artModifier = Modifier.widthIn(max = (maxHeight * .58f).coerceIn(210.dp, 460.dp)),
-                        onClick = if (firstVisit) onCreateSessionClick else onRetry
-                    )
-                }
-
-                else -> SessionDashboard(sessions)
-            }
+            else -> SessionDashboard(sessions)
         }
     }
 }

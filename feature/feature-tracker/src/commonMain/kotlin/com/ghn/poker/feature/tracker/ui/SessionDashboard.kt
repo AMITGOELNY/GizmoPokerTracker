@@ -42,6 +42,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ghn.poker.core.ui.components.Velvet.Gold
+import com.ghn.poker.core.ui.components.Velvet.Hairline
+import com.ghn.poker.core.ui.components.Velvet.Inkwell
+import com.ghn.poker.core.ui.components.Velvet.Ivory
+import com.ghn.poker.core.ui.components.Velvet.Mist
 import com.ghn.poker.feature.tracker.domain.model.SessionData
 import com.ghn.poker.feature.tracker.presentation.Period
 import com.ghn.poker.feature.tracker.presentation.SessionResults

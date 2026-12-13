@@ -17,12 +17,15 @@
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <string name="settings_appearance">Appearance</string>
-    <string name="settings_dark_mode">Dark Mode</string>
-    <string name="settings_dark_mode_desc">Always enabled for optimal viewing</string>
-    <string name="settings_app_info">App Info</string>
+    <string name="settings_theme">Velvet Club</string>
+    <string name="settings_dark_mode">Dark mode</string>
+    <string name="settings_news_layout">News layout</string>
+    <string name="settings_visual">Visual</string>
+    <string name="settings_compact">Compact</string>
+    <string name="settings_app_info">App info</string>
     <string name="settings_version">Version</string>
     <string name="settings_build">Build</string>
-    <string name="settings_account">Account</string>
-    <string name="settings_sign_out">Sign Out</string>
-    <string name="settings_sign_out_desc">Sign out of your account</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_confirm_sign_out">Sign out of GiZMO?</string>
+    <string name="settings_cancel">Cancel</string>
 </resources>
