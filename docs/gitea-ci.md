@@ -15,12 +15,17 @@ six statuses on the GitHub commit to see the actual results.
 
 ## Routing
 
-Pushes to `main` and manual runs on `main` use the full build. For PRs into
-`main`, Gitea only runs same-repository changes authored and triggered by
-the repository owner. PRs skip the Apple release link. Other PRs, including
-forks, run the server, Android, desktop, quality and DEB checks on GitHub-hosted
-Linux without Gitea credentials. They skip Apple. Pushes to `develop` and
-`feature/**` and PRs into `develop` keep the server-only GitHub check.
+Every branch push in this repository dispatches all six checks to Gitea.
+Internal PRs use the statuses on the head SHA. Opening, reopening or
+updating a PR does not trigger a second dispatch. To build a branch
+without pushing, select it under **CI → Run workflow**. Only `main` links
+the Apple device release framework. Tag pushes and branch deletions do
+not dispatch CI.
+
+**External PR checks** runs only for PRs from forks. It uses GitHub-hosted
+Linux with read-only access for Android, desktop, quality, the Linux DEB
+and server checks, including the Docker restart test. It skips Apple and
+has no Gitea credentials.
 
 The dispatcher waits for the exact commit to reach the pull mirror. Gitea
 loads `.gitea/workflows/ci.yaml` from the mirrored branch. Each job
@@ -28,7 +33,8 @@ checks out and verifies the requested SHA. On PRs, this is the head commit,
 which may differ from GitHub's test merge. Limit write and manual dispatch
 permissions to trusted maintainers because the runners execute the branch's code.
 
-GitHub still builds the DMG and MSI installers and publishes releases.
+GitHub builds the DMG and MSI installers on pushes and PRs to `main`
+and publishes releases on version tags.
 A failed dispatch does not rerun builds on GitHub.
 
 ## Runner and credentials

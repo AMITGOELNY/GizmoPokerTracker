@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       build_mode:
-        description: Apple device linking (debug for PRs, full for main)
+        description: Apple device linking (full on main, debug on other branches)
         required: true
         type: string
 
