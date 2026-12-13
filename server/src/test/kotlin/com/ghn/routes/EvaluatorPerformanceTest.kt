@@ -1,8 +1,6 @@
 package com.ghn.routes
 
-import com.ghn.di.ClientModule
-import com.ghn.di.RepositoryModule
-import com.ghn.di.ServiceModule
+import com.ghn.di.serverModule
 import com.ghn.gizmodb.common.models.Card
 import com.ghn.gizmodb.common.models.CardSuit
 import com.ghn.gizmodb.common.models.EvaluatorRequest
@@ -35,7 +33,6 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.koin.dsl.module
-import org.koin.ksp.generated.module
 import org.koin.ktor.plugin.Koin
 import org.slf4j.LoggerFactory
 import org.sqlite.javax.SQLiteConnectionPoolDataSource
@@ -226,11 +223,7 @@ class EvaluatorPerformanceTest {
         application {
             JwtConfig.initialize("test-secret-key")
             install(Koin) {
-                modules(
-                    ServiceModule().module,
-                    RepositoryModule().module,
-                    ClientModule().module
-                )
+                modules(serverModule)
                 modules(
                     module {
                         val source = SQLiteConnectionPoolDataSource().apply {

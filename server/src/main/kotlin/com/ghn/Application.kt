@@ -1,8 +1,6 @@
 package com.ghn
 
-import com.ghn.di.ClientModule
-import com.ghn.di.RepositoryModule
-import com.ghn.di.ServiceModule
+import com.ghn.di.serverModule
 import com.ghn.plugins.JwtConfig
 import com.ghn.plugins.configureHTTP
 import com.ghn.plugins.configureInfoFetch
@@ -21,7 +19,6 @@ import org.flywaydb.core.api.FlywayException
 import org.jooq.SQLDialect
 import org.jooq.impl.DSL
 import org.koin.dsl.module
-import org.koin.ksp.generated.module
 import org.koin.ktor.plugin.Koin
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -65,11 +62,7 @@ fun Application.module() {
     runMigrations(dbUrl)
 
     install(Koin) {
-        modules(
-            ServiceModule().module,
-            RepositoryModule().module,
-            ClientModule().module
-        )
+        modules(serverModule)
         modules(
             module {
                 val source = SQLiteConnectionPoolDataSource().apply {
