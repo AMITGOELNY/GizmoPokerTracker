@@ -49,7 +49,7 @@ ktor = "3.6.2"
 # Server
 flyway = "13.14.0"
 jooq = "3.21.10"
-logbackVersion = "1.4.11"
+logbackVersion = "1.6.8"
 jetbrainsKotlinJvm = "1.9.0"
 rssparser = "6.2.0"
 skrapeit = "1.3.0-alpha.2"
@@ -171,5 +171,5 @@ kover = { id = "org.jetbrains.kotlinx.kover", version = "0.9.11" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "15.0.1" }
 mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-shadowjar = { id = "com.gradleup.shadow", version = "9.3.0" }
+shadowjar = { id = "com.gradleup.shadow", version = "9.6.1" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelightVersion" }

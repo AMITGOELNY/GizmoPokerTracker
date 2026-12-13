@@ -34,8 +34,7 @@ version = "0.0.1"
 application {
     mainClass.set("io.ktor.server.netty.EngineMain")
 
-    val isDevelopment: Boolean = project.ext.has("development")
-    applicationDefaultJvmArgs = listOf("-Dio.ktor.development=$isDevelopment")
+    applicationDefaultJvmArgs = listOf("-Dio.ktor.development=false")
 }
 
 repositories {
@@ -227,6 +226,7 @@ tasks.register("generateJooq") {
 }
 
 tasks.getByName<JavaExec>("run") {
+    systemProperty("io.ktor.development", providers.gradleProperty("development").getOrElse("false"))
     environment(
         "DATABASE_URL",
         providers.gradleProperty("databaseUrl").orNull ?: environment["DATABASE_URL"]
