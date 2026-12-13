@@ -1,5 +1,26 @@
 <resources>
-    <string name="pick_a_suit">Pick a Suit</string>
+    <string name="poker_trainer">Poker trainer</string>
+    <string name="five_card">5-card</string>
+    <string name="hold_em_game">Hold Em Game</string>
+    <string name="equity">Equity</string>
+    <string name="community_cards">Community cards</string>
+    <string name="board_optional">Optional</string>
+    <string name="flop">FLOP</string>
+    <string name="turn">TURN</string>
+    <string name="river">RIVER</string>
+    <string name="hero_title">Hero</string>
+    <string name="villain_title">Villain</string>
+    <string name="your_hand">Your hand</string>
+    <string name="opponent">Opponent</string>
+    <string name="equity_hint">Choose two cards for each player.</string>
+    <string name="empty_slot">%1$s, card %2$d, empty</string>
+    <string name="filled_slot">%1$s, card %2$d, %3$s of %4$s</string>
+    <string name="pick_a_suit">Pick a suit</string>
+    <string name="suit_hearts">Hearts</string>
+    <string name="suit_diamonds">Diamonds</string>
+    <string name="suit_spades">Spades</string>
+    <string name="suit_clubs">Clubs</string>
+    <string name="card_description">%1$s of %2$s</string>
     <string name="calculate">Calculate</string>
     <string name="hero">HERO</string>
     <string name="villain">VILLAIN</string>
