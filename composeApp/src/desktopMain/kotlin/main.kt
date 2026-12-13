@@ -13,19 +13,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.ghn.poker.tracker.di.initKoin
+import com.ghn.poker.tracker.di.initStandaloneKoin
 import com.ghn.poker.tracker.ui.App
 import dev.datlag.kcef.KCEF
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.koin.dsl.module
 import java.io.File
 import kotlin.math.max
 
 fun main() = application {
-    initKoin {
-        module {}
-    }
+    initStandaloneKoin()
 
     Window(
         onCloseRequest = ::exitApplication,

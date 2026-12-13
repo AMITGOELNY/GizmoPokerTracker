@@ -18,6 +18,11 @@ import org.koin.dsl.module
 
 fun initKoin(appModule: () -> Module): KoinApplication = startKoin { modules(clientModules(platformModule) + appModule()) }
 
+// Desktop may recompose and SwiftUI may recreate its controller in the same process.
+private val standaloneKoin by lazy { initKoin { module {} } }
+
+internal fun initStandaloneKoin(): KoinApplication = standaloneKoin
+
 internal fun clientModules(platform: Module): List<Module> = listOf(
     module {
         single { HttpClient(get<HttpClientEngine>()) }
