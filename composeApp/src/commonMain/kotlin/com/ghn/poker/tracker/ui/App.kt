@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,8 +28,6 @@ import com.ghn.poker.feature.auth.domain.usecase.impl.MainAction
 import com.ghn.poker.feature.auth.domain.usecase.impl.MainViewModel
 import com.ghn.poker.feature.auth.navigation.CreateAccount
 import com.ghn.poker.feature.auth.navigation.Login
-import com.ghn.poker.feature.auth.navigation.SplashScreen
-import com.ghn.poker.feature.auth.navigation.Welcome
 import com.ghn.poker.feature.auth.navigation.authEntryBuilder
 import com.ghn.poker.feature.cards.navigation.cardsEntryBuilder
 import com.ghn.poker.feature.feed.navigation.WebView
@@ -50,16 +49,22 @@ fun App() {
 @Composable
 fun App(viewModel: MainViewModel) {
     val navState = rememberAppNavigationState()
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state.appState) {
+        when (state.appState) {
+            AppState.Init -> Unit
+            AppState.LoggedIn -> navState.navigateAndClearBackStack(TrackerHome)
+            AppState.LoggedOut -> {
+                // Keep the launch composition alive so the chips settle into the login header.
+                if (navState.currentDestination != Login) navState.navigateAndClearBackStack(Login)
+            }
+        }
+    }
 
     GizmoTheme {
         val showBottomBar by remember {
             derivedStateOf { navState.shouldShowBottomBar() }
-        }
-        val isFullScreen by remember {
-            derivedStateOf {
-                val current = navState.currentDestination
-                current == SplashScreen || current == Welcome
-            }
         }
 
         Scaffold(
@@ -69,10 +74,9 @@ fun App(viewModel: MainViewModel) {
                 BottomNavigationBar(navState, showBottomBar)
             },
         ) { padding ->
-            AppStateListener(viewModel, navState)
             NavDisplay(
                 backStack = navState.backStack,
-                modifier = if (isFullScreen) {
+                modifier = if (navState.currentDestination == Login) {
                     Modifier.fillMaxSize()
                 } else {
                     Modifier.padding(bottom = padding.calculateBottomPadding())
@@ -80,8 +84,8 @@ fun App(viewModel: MainViewModel) {
                 entryProvider = entryProvider {
                     // Auth feature navigation
                     authEntryBuilder(
+                        isLaunching = { state.appState == AppState.Init },
                         onSplashScreenFinished = { viewModel.onDispatch(MainAction.CheckForToken) },
-                        onNavigateToLogin = { navState.navigate(Login) },
                         onNavigateToCreateAccount = { navState.navigate(CreateAccount) },
                         onBackClick = { navState.popBackStack() },
                         onSignOutClick = { viewModel.onDispatch(MainAction.SignOut) }
@@ -103,22 +107,6 @@ fun App(viewModel: MainViewModel) {
                     cardsEntryBuilder()
                 }
             )
-        }
-    }
-}
-
-@Composable
-private fun AppStateListener(
-    viewModel: MainViewModel,
-    navState: AppNavigationState
-) {
-    LaunchedEffect(Unit) {
-        viewModel.state.collect { state ->
-            when (state.appState) {
-                AppState.Init -> Unit
-                AppState.LoggedIn -> navState.navigateAndClearBackStack(TrackerHome)
-                AppState.LoggedOut -> navState.navigateAndClearBackStack(Welcome)
-            }
         }
     }
 }

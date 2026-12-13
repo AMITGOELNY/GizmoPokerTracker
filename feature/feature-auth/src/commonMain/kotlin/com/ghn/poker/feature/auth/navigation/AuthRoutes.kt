@@ -5,12 +5,6 @@ import com.ghn.poker.core.common.navigation.TabDestination
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object SplashScreen : GizmoNavKey
-
-@Serializable
-data object Welcome : GizmoNavKey
-
-@Serializable
 data object Login : GizmoNavKey
 
 @Serializable

@@ -1,6 +1,5 @@
 package com.ghn.poker.feature.auth.presentation
 
-import co.touchlab.kermit.Logger
 import com.ghn.poker.core.common.presentation.MviViewModel
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.auth.domain.usecase.LoginUseCase
@@ -13,22 +12,20 @@ class LoginViewModel(
 
     override suspend fun handleAction(action: LoginAction) {
         when (action) {
-            is LoginAction.OnUsernameChange -> updateState { copy(username = action.username) }
-            is LoginAction.OnPasswordChange -> updateState { copy(password = action.password) }
+            is LoginAction.OnUsernameChange -> updateState { copy(username = action.username, failed = false) }
+            is LoginAction.OnPasswordChange -> updateState { copy(password = action.password, failed = false) }
             LoginAction.OnSubmit -> onSubmit()
         }
     }
 
     private suspend fun onSubmit() {
-        Logger.d {
-            "login with username: ${currentState.username}, password: ${currentState.password}"
-        }
-        updateState { copy(authenticating = true) }
+        if (currentState.username.isBlank() || currentState.password.isEmpty()) return
+        updateState { copy(authenticating = true, failed = false) }
 
         val (username, password) = currentState
-        when (val result = loginUseCase.login(username, password)) {
+        when (loginUseCase.login(username, password)) {
             is ApiResponse.Error -> {
-                updateState { copy(authenticating = false) }
+                updateState { copy(authenticating = false, failed = true) }
             }
 
             is ApiResponse.Success -> {
@@ -43,11 +40,18 @@ data class LoginState(
     val username: String = "",
     val password: String = "",
     val authenticating: Boolean = false,
+    val failed: Boolean = false,
 )
 
 sealed interface LoginAction {
-    data class OnUsernameChange(val username: String) : LoginAction
-    data class OnPasswordChange(val password: String) : LoginAction
+    data class OnUsernameChange(val username: String) : LoginAction {
+        override fun toString() = "OnUsernameChange"
+    }
+
+    data class OnPasswordChange(val password: String) : LoginAction {
+        override fun toString() = "OnPasswordChange"
+    }
+
     data object OnSubmit : LoginAction
 }
 
