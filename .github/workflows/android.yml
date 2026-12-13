@@ -6,6 +6,8 @@ on:
     paths:
       - 'common/**'
       - 'composeApp/**'
+      - 'androidApp/**'
+      - 'build-logic/**'
       - 'core/**'
       - 'feature/**'
       - 'gradle/**'
@@ -16,6 +18,8 @@ on:
     paths:
       - 'common/**'
       - 'composeApp/**'
+      - 'androidApp/**'
+      - 'build-logic/**'
       - 'core/**'
       - 'feature/**'
       - 'gradle/**'
@@ -52,10 +56,10 @@ jobs:
         run: ./gradlew :server:generateJooq
 
       - name: Build Android app
-        run: ./gradlew :composeApp:assembleDebug
+        run: ./gradlew :androidApp:assembleDebug
 
-      - name: Run composeApp debug unit tests
-        run: ./gradlew :composeApp:testDebugUnitTest
+      - name: Resolve every screen in the app graph
+        run: ./gradlew :composeApp:desktopTest
 
   test-feature-modules:
     runs-on: ubuntu-latest
