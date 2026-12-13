@@ -8,4 +8,5 @@ kotlin {
 
 dependencies {
     implementation(libs.jooq.codegen)
+    compileOnly(libs.flyway.core)
 }
