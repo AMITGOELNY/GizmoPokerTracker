@@ -11,7 +11,6 @@ java {
 kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     jvm()
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
 
