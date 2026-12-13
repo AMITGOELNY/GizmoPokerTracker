@@ -48,7 +48,6 @@ ktor = "3.6.2"
 
 # Server
 flyway = "11.19.0"
-jdbc_sqlite = "3.43.2.2"
 jooq = "3.20.10"
 logbackVersion = "1.4.11"
 jetbrainsKotlinJvm = "1.9.0"
@@ -145,7 +144,7 @@ jooq-test = { module = "org.jooq:jooq-test", version.ref = "jooq" }
 jooq-test-kotlin = { module = "org.jooq:jooq-test-kotlin", version.ref = "jooq" }
 bouncyCastle = { module = "org.bouncycastle:bcprov-jdk15on", version = "1.70" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
-jdbc-sqlite = { module = "org.xerial:sqlite-jdbc", version = "3.51.1.0" }
+jdbc-sqlite = { module = "org.xerial:sqlite-jdbc", version = "3.55.0.0" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 rssparser = { module = "com.prof18.rssparser:rssparser", version.ref = "rssparser" }
 skrapeit-browser-fetcher = { module = "it.skrape:skrapeit-browser-fetcher", version.ref = "skrapeit" }

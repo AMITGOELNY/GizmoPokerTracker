@@ -25,6 +25,7 @@ kotlin {
 
         getByName("desktopMain").dependencies {
             implementation(libs.jvm.sqldelight.driver)
+            implementation(libs.jdbc.sqlite)
         }
     }
 }
