@@ -3,6 +3,7 @@ package com.ghn.poker.feature.cards.presentation
 import com.ghn.gizmodb.common.models.Card
 import com.ghn.gizmodb.common.models.CardSuit
 import com.ghn.gizmodb.common.models.EvaluatorResponse
+import com.ghn.poker.core.common.util.DecimalFormat
 import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.core.testing.BaseViewModelTest
 import com.ghn.poker.feature.cards.domain.usecase.EquityCalculationUseCase
@@ -178,9 +179,69 @@ class EquityCalculatorViewModelTest : BaseViewModelTest() {
 
         val state = viewModel.state.value
         state.isCalculating.shouldBeFalse()
-        state.results.shouldNotBeNull()
+        val results = state.results.shouldNotBeNull()
+        results.hero.status shouldBe HandStatus.FAVORITE
+        results.hero.winFraction shouldBe 0.5f
+        results.villain.status shouldBe HandStatus.BEHIND
+        results.villain.winFraction shouldBe 0.4f
+        results.hero.tiePercent shouldBe DecimalFormat().format(10.0)
+        results.villain.tiePercent shouldBe results.hero.tiePercent
 
         verifySuspend { calculatorUseCase.getResults(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun complete_board_marks_only_the_winner_and_recognizes_a_split_pot() {
+        val river = HandResults.fromCounts(0, 50000, 0, boardComplete = true).shouldNotBeNull()
+        river.hero.status shouldBe HandStatus.BEHIND
+        river.villain.status shouldBe HandStatus.WINNER
+        river.villain.winPercent shouldBe "100"
+
+        val split = HandResults.fromCounts(0, 0, 50000, boardComplete = true).shouldNotBeNull()
+        split.hero.status shouldBe HandStatus.SPLIT
+        split.villain.status shouldBe HandStatus.SPLIT
+        split.hero.tiePercent shouldBe "100"
+    }
+
+    @Test
+    fun equal_displayed_odds_have_no_favorite() {
+        val even = HandResults.fromCounts(25001, 24999, 0, boardComplete = false).shouldNotBeNull()
+        even.hero.status shouldBe HandStatus.EVEN
+        even.villain.status shouldBe HandStatus.EVEN
+        HandResults.fromCounts(0, 0, 0, boardComplete = false).shouldBeNull()
+    }
+
+    @Test
+    fun results_survive_cancel_but_clear_when_a_card_changes() = runTest(testDispatcher) {
+        everySuspend {
+            calculatorUseCase.getResults(any(), any(), any(), any())
+        } returns ApiResponse.Success(EvaluatorResponse(30000, 20000, 0))
+
+        val viewModel = EquityCalculatorViewModel(calculatorUseCase)
+        advanceUntilIdle()
+        val ace = Card(CardSuit.HEARTS, "A", 14)
+        val replacement = Card(CardSuit.CLUBS, "9", 9)
+        setupCard(viewModel, CardRowType.HERO, 0, ace)
+        setupCard(viewModel, CardRowType.HERO, 1, Card(CardSuit.HEARTS, "K", 13))
+        setupCard(viewModel, CardRowType.VILLAIN, 0, Card(CardSuit.SPADES, "Q", 12))
+        setupCard(viewModel, CardRowType.VILLAIN, 1, Card(CardSuit.SPADES, "J", 11))
+        viewModel.onDispatch(EquityCalculatorAction.CalculateEquity)
+        advanceUntilIdle()
+        val results = viewModel.state.value.results.shouldNotBeNull()
+
+        viewModel.onDispatch(EquityCalculatorAction.BottomSheetUpdate(true, CardRowType.HERO, 0))
+        advanceUntilIdle()
+        viewModel.onDispatch(EquityCalculatorAction.OnCardSelected(replacement))
+        advanceUntilIdle()
+        viewModel.onDispatch(EquityCalculatorAction.BottomSheetClose)
+        advanceUntilIdle()
+        viewModel.state.value.results shouldBe results
+        viewModel.state.value.deck.first { it.card == ace }.disabled.shouldBeTrue()
+
+        setupCard(viewModel, CardRowType.HERO, 0, replacement)
+        viewModel.state.value.results.shouldBeNull()
+        viewModel.state.value.deck.first { it.card == ace }.disabled.shouldBeFalse()
+        viewModel.state.value.calculateEnabled.shouldBeTrue()
     }
 
     @Test

@@ -4,8 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,8 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.gizmodb.common.models.Card
+import com.ghn.gizmodb.common.models.CardSuit
+import com.ghn.poker.core.ui.preview.SurfacePreview
 import com.ghn.poker.core.ui.theme.Dimens
 import com.ghn.poker.feature.cards.presentation.model.CardSize
 import com.ghn.poker.feature.cards.presentation.model.color
@@ -79,5 +84,20 @@ private fun CornerCard(
             contentDescription = null,
             modifier = Modifier.size(cardSize.iconSize)
         )
+    }
+}
+
+@Preview(name = "Player cards")
+@Composable
+private fun PlayerCardPreview() = SurfacePreview {
+    Row(
+        Modifier.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PlayerCard(Card(CardSuit.SPADES, "A", 14), CardSize.EXTRA_EXTRA_SMALL)
+        PlayerCard(Card(CardSuit.HEARTS, "10", 10), CardSize.EXTRA_SMALL)
+        PlayerCard(Card(CardSuit.CLUBS, "K", 13), CardSize.EXTRA_SMALL, selected = true)
+        PlayerCard(Card(CardSuit.DIAMONDS, "Q", 12), CardSize.EXTRA_SMALL, disabled = true)
     }
 }

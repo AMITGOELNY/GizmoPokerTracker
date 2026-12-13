@@ -11,7 +11,6 @@ import com.ghn.poker.core.network.ApiResponse
 import com.ghn.poker.feature.cards.domain.usecase.EquityCalculationUseCase
 import com.ghn.poker.feature.cards.presentation.model.CardState
 import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -73,24 +72,10 @@ class EquityCalculatorViewModel(
 
             is ApiResponse.Success -> {
                 val (hero, villain, tied) = result.body
-                val winPercent = hero / simulationCount.toDouble()
-                val lossPercent = villain / simulationCount.toDouble()
-                val tiePercent = tied / simulationCount.toDouble()
-
-                val formatter = DecimalFormat()
-                val winPercentFormatted = formatter.format(winPercent * 100)
-                val lossPercentFormatted = formatter.format(lossPercent * 100)
-                val tiePercentFormatted = formatter.format(tiePercent * 100)
-                Logger.d { "totalCount: ${hero + villain + tied}" }
-                Logger.d { "Win: $winPercentFormatted%, Loss: $lossPercentFormatted%" }
                 state.update {
                     it.copy(
                         isCalculating = false,
-                        results = HandResults(
-                            winPercent = winPercentFormatted,
-                            lossPercent = lossPercentFormatted,
-                            tiePercent = tiePercentFormatted,
-                        )
+                        results = HandResults.fromCounts(hero, villain, tied, it.boardCards.all { card -> card != null })
                     )
                 }
             }
@@ -99,58 +84,23 @@ class EquityCalculatorViewModel(
 
     private fun onConfirmSelected() {
         val (type, index, card) = state.value.selectorInfo ?: return
-        card ?: error("Can't be null")
-
-        val deck = state.value.deck.mutate {
-            val computedIndex = when (card.suit) {
-                CardSuit.HEARTS -> card.value - 2 + (13 * 0)
-                CardSuit.DIAMONDS -> card.value - 2 + (13 * 1)
-                CardSuit.SPADES -> card.value - 2 + (13 * 2)
-                CardSuit.CLUBS -> card.value - 2 + (13 * 3)
+        card ?: return
+        state.update { current ->
+            val updated = when (type) {
+                CardRowType.BOARD -> current.copy(boardCards = current.boardCards.replacingAt(index, card))
+                CardRowType.HERO -> current.copy(heroCard = current.heroCard.replacingAt(index, card))
+                CardRowType.VILLAIN -> current.copy(villainCard = current.villainCard.replacingAt(index, card))
             }
-            it[computedIndex] = it[computedIndex].copy(disabled = true)
+            updated.copy(
+                results = if (updated == current) current.results else null,
+                selectorInfo = null,
+                showBottomSheet = false
+            )
         }
-
-        when (type) {
-            CardRowType.BOARD -> {
-                val cards = state.value.boardCards.mutate { it[index] = card }
-                state.update { it.copy(deck = deck, boardCards = cards) }
-            }
-
-            CardRowType.HERO -> {
-                val cards = state.value.heroCard.mutate { it[index] = card }
-                state.update { it.copy(deck = deck, heroCard = cards) }
-            }
-
-            CardRowType.VILLAIN -> {
-                val cards = state.value.villainCard.mutate { it[index] = card }
-                state.update { it.copy(deck = deck, villainCard = cards) }
-            }
-        }
-
-        state.update { it.copy(showBottomSheet = false, selectorInfo = null) }
     }
 
     private fun onCardSelected(action: EquityCalculatorAction.OnCardSelected) {
-        val selectedCard = state.value.selectorInfo?.selectedCard
-        val deck = state.value.deck.mutate {
-            if (selectedCard != null) {
-                val computedIndex = when (selectedCard.suit) {
-                    CardSuit.HEARTS -> selectedCard.value - 2 + (13 * 0)
-                    CardSuit.DIAMONDS -> selectedCard.value - 2 + (13 * 1)
-                    CardSuit.SPADES -> selectedCard.value - 2 + (13 * 2)
-                    CardSuit.CLUBS -> selectedCard.value - 2 + (13 * 3)
-                }
-                it[computedIndex] = it[computedIndex].copy(disabled = false)
-            }
-        }
-
-        state.update {
-            it.copy(
-                deck = deck,
-                selectorInfo = it.selectorInfo?.copy(selectedCard = action.card)
-            )
-        }
+        state.update { it.copy(selectorInfo = it.selectorInfo?.copy(selectedCard = action.card)) }
     }
 
     private fun bottomSheetUpdate(action: EquityCalculatorAction.BottomSheetUpdate) {
@@ -178,8 +128,6 @@ class EquityCalculatorViewModel(
 }
 
 data class EquityCalculatorState(
-    val deck: PersistentList<CardState> = Deck.cards.map { CardState(it, false) }
-        .toPersistentList(),
     val item: String = "",
     val heroCard: PersistentList<Card?> = persistentListOf(null, null),
     val villainCard: PersistentList<Card?> = persistentListOf(null, null),
@@ -190,6 +138,13 @@ data class EquityCalculatorState(
     val isCalculating: Boolean = false,
     val results: HandResults? = null,
 ) {
+    // A tentative picker selection must not release a card until the change is confirmed.
+    val deck: PersistentList<CardState> by lazy {
+        Deck.cards.map { card ->
+            CardState(card, card in boardCards || card in heroCard || card in villainCard)
+        }.toPersistentList()
+    }
+
     val sheetDisplayCards: List<CardState>
         get() = when (selectedSuit) {
             CardSuit.HEARTS -> deck.subList(0, 13)
@@ -208,11 +163,46 @@ data class SelectorInfo(
     val selectedCard: Card? = null
 )
 
-data class HandResults(
+enum class HandStatus { WINNER, FAVORITE, BEHIND, EVEN, SPLIT }
+
+data class PlayerResult(
     val winPercent: String,
-    val lossPercent: String,
     val tiePercent: String,
+    val status: HandStatus,
+    val winFraction: Float
 )
+
+data class HandResults(val hero: PlayerResult, val villain: PlayerResult) {
+    companion object {
+        fun fromCounts(hero: Int, villain: Int, tied: Int, boardComplete: Boolean): HandResults? {
+            val total = hero + villain + tied
+            if (total == 0) return null
+            val formatter = DecimalFormat()
+            fun percent(count: Int) = when (count) {
+                0 -> "0"
+                total -> "100"
+                else -> formatter.format(100.0 * count / total)
+            }
+
+            val tiePercent = percent(tied)
+            val heroPercent = percent(hero)
+            val villainPercent = percent(villain)
+
+            fun result(wins: Int, percent: String): PlayerResult {
+                val status = when {
+                    tied == total -> HandStatus.SPLIT
+                    heroPercent == villainPercent -> HandStatus.EVEN
+                    wins < maxOf(hero, villain) -> HandStatus.BEHIND
+                    boardComplete -> HandStatus.WINNER
+                    else -> HandStatus.FAVORITE
+                }
+                return PlayerResult(percent, tiePercent, status, wins.toFloat() / total)
+            }
+
+            return HandResults(result(hero, heroPercent), result(villain, villainPercent))
+        }
+    }
+}
 
 sealed interface EquityCalculatorAction {
     data object Init : EquityCalculatorAction
