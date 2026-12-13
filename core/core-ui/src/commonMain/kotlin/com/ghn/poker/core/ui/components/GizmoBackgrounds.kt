@@ -20,13 +20,13 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.poker.core.ui.theme.ChampagneGold
 import com.ghn.poker.core.ui.theme.GizmoGradients
 import com.ghn.poker.core.ui.theme.GizmoTheme
 import com.ghn.poker.core.ui.theme.Ruby
 import com.ghn.poker.core.ui.theme.Slate
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * Animated ambient background with subtle orbs

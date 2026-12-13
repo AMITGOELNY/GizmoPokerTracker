@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ghn.poker.core.ui.theme.ChampagneGold
@@ -42,7 +43,6 @@ import com.ghn.poker.core.ui.theme.Onyx
 import com.ghn.poker.core.ui.theme.Platinum
 import com.ghn.poker.core.ui.theme.Ruby
 import com.ghn.poker.core.ui.theme.Silver
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * Premium loading animation

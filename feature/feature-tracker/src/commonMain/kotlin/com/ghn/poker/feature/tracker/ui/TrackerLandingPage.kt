@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.gizmodb.common.models.Venue
 import com.ghn.poker.core.ui.components.GizmoLoadingIndicator
@@ -108,7 +109,6 @@ import gizmopoker.feature.feature_tracker.generated.resources.unable_load_sessio
 import gizmopoker.feature.feature_tracker.generated.resources.win_rate
 import gizmopoker.feature.feature_tracker.generated.resources.working_on_charts
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days

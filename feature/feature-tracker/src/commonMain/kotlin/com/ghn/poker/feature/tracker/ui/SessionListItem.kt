@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.gizmodb.common.models.Venue
 import com.ghn.poker.core.ui.preview.SurfacePreview
@@ -47,7 +48,6 @@ import com.ghn.poker.feature.tracker.domain.model.SessionData
 import gizmopoker.feature.feature_tracker.generated.resources.Res
 import gizmopoker.feature.feature_tracker.generated.resources.magic_city_casino
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 

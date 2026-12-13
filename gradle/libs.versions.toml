@@ -1,4 +1,5 @@
 [bundles]
+compose-common = ["cmp-runtime", "cmp-foundation", "cmp-material3", "cmp-icons", "cmp-animation", "cmp-resources", "cmp-preview", "cmp-ui"]
 
 common-ktor = [
     "ktor-client-core",
@@ -20,7 +21,8 @@ kotlin = "2.3.0"
 agp = "8.13.2"
 
 compose = "1.10.0"
-compose-plugin = "1.10.0-rc02"
+compose-plugin = "1.10.3"
+material3 = "1.9.0"
 
 android-minSdk = "26"
 android-compileSdk = "36"
@@ -58,6 +60,15 @@ skrapeit = "1.3.0-alpha.2"
 securityCryptoKtx = "1.1.0-alpha06"
 
 [libraries]
+cmp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-plugin" }
+cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-plugin" }
+cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
+cmp-icons = { module = "org.jetbrains.compose.material:material-icons-extended", version = "1.7.3" }
+cmp-animation = { module = "org.jetbrains.compose.animation:animation", version.ref = "compose-plugin" }
+cmp-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-plugin" }
+cmp-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-plugin" }
+cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-plugin" }
+coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCoroutinesCore" }
 multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatformSettings" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

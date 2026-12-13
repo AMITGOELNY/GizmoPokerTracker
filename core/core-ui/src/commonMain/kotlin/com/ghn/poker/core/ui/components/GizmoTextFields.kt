@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.poker.core.ui.theme.ChampagneGold
 import com.ghn.poker.core.ui.theme.GizmoShapes
@@ -47,7 +48,6 @@ import com.ghn.poker.core.ui.theme.Pewter
 import com.ghn.poker.core.ui.theme.Platinum
 import com.ghn.poker.core.ui.theme.Ruby
 import com.ghn.poker.core.ui.theme.Slate
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * Premium styled text field

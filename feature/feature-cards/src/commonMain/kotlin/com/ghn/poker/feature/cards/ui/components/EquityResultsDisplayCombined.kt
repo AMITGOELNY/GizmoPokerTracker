@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ghn.poker.core.ui.preview.SurfacePreview
@@ -47,7 +48,6 @@ import gizmopoker.feature.feature_cards.generated.resources.percent
 import gizmopoker.feature.feature_cards.generated.resources.villain
 import gizmopoker.feature.feature_cards.generated.resources.vs
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin

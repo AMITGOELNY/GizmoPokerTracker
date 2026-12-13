@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.poker.core.ui.components.GizmoPrimaryButton
 import com.ghn.poker.core.ui.preview.SurfacePreview
@@ -77,7 +78,6 @@ import gizmopoker.feature.feature_auth.generated.resources.settings_sign_out_des
 import gizmopoker.feature.feature_auth.generated.resources.settings_title
 import gizmopoker.feature.feature_auth.generated.resources.settings_version
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 private const val APP_VERSION = "1.0.0"
 private const val BUILD_NUMBER = "1"
