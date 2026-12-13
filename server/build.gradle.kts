@@ -37,6 +37,13 @@ application {
     applicationDefaultJvmArgs = listOf("-Dio.ktor.development=false")
 }
 
+tasks.shadowJar {
+    // Let Shadow's Kotlin metadata transformer see every contributing module.
+    filesMatching("META-INF/*.kotlin_module") {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+}
+
 repositories {
     mavenCentral()
 }
