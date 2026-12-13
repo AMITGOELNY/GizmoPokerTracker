@@ -43,9 +43,12 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 
 @Composable
-fun App(
-    viewModel: MainViewModel = koinInject()
-) {
+fun App() {
+    App(koinInject<MainViewModel>())
+}
+
+@Composable
+fun App(viewModel: MainViewModel) {
     val navState = rememberAppNavigationState()
 
     GizmoTheme {
@@ -134,7 +137,7 @@ fun BottomNavigationBar(navState: AppNavigationState, visible: Boolean) {
                     val selected by remember(currentDestination) {
                         derivedStateOf {
                             currentDestination is TabDestination &&
-                                (currentDestination as TabDestination).tabIndex == tab.destination.tabIndex
+                                currentDestination.tabIndex == tab.destination.tabIndex
                         }
                     }
                     NavigationBarItem(

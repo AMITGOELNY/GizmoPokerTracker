@@ -37,10 +37,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -550,14 +549,14 @@ fun NewsItemList(
 
             // Tab row (sticky)
             stickyHeader {
-                TabRow(
+                PrimaryTabRow(
                     selectedTabIndex = tabIndex,
                     containerColor = Obsidian.copy(alpha = 0.95f),
                     modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.grid_1),
-                    indicator = { tabPositions ->
+                    indicator = {
                         Box(
                             modifier = Modifier
-                                .tabIndicatorOffset(tabPositions[tabIndex])
+                                .tabIndicatorOffset(tabIndex)
                                 .height(3.dp)
                                 .padding(horizontal = 28.dp)
                                 .clip(GizmoShapes.navIndicator)
