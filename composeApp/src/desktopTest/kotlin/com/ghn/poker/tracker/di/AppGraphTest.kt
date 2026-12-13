@@ -32,6 +32,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import org.koin.core.context.stopKoin
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -41,6 +42,15 @@ import kotlin.test.assertSame
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppGraphTest {
+    @Test
+    fun recreatingStandaloneHostReusesTheApplication() {
+        try {
+            assertSame(initStandaloneKoin(), initStandaloneKoin())
+        } finally {
+            stopKoin()
+        }
+    }
+
     @Test
     fun resolveEveryScreenWithIsolatedStores() {
         Dispatchers.setMain(StandardTestDispatcher())
