@@ -14,6 +14,7 @@ scrapeIt = [
 ]
 
 [versions]
+jdk = "21"
 kotlin = "2.3.0"
 
 agp = "8.13.2"

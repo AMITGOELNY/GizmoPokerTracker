@@ -42,6 +42,7 @@ java {
 }
 
 kotlin {
+    jvmToolchain(libs.versions.jdk.get().toInt())
     compilerOptions {
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
     }
@@ -188,6 +189,7 @@ jooq {
 
 // Keep jOOQ's output intact. Each consumer owns a separate, replaceable source tree.
 val generateSchema = tasks.named<JooqGenerate>("generateSchemaJooq") {
+    launcher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(libs.versions.jdk.get().toInt())) })
     inputs.dir(migrationPath).withPathSensitivity(PathSensitivity.RELATIVE)
     allInputsDeclared.set(true)
     dependsOn("flywayMigrate")

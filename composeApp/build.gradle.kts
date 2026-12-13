@@ -13,6 +13,7 @@ plugins {
 }
 
 kotlin {
+    jvmToolchain(libs.versions.jdk.get().toInt())
     applyDefaultHierarchyTemplate()
 
     androidTarget()
