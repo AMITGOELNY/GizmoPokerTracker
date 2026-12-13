@@ -1,4 +1,4 @@
-import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
+import java.util.Properties
 import nu.studer.gradle.jooq.JooqGenerate
 import org.jooq.meta.jaxb.ForcedType
 import org.jooq.meta.jaxb.Logging
@@ -8,17 +8,24 @@ plugins {
     id("io.ktor.plugin") version "3.3.1"
     alias(libs.plugins.serialization)
     alias(libs.plugins.jooq)
-    alias(libs.plugins.flyway)
     alias(libs.plugins.shadowjar)
 }
 
-val dbUrl = "jdbc:sqlite:${buildDir.resolve("reference.db")}"
-val migrationPath = "$projectDir/src/main/resources/db/migration"
+val referenceDb = layout.buildDirectory.file("reference.db")
+val migrationPath = layout.projectDirectory.dir("src/main/resources/db/migration")
+val migrationRunner by configurations.creating {
+    isCanBeConsumed = false
+    attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+}
 
-flyway {
-    url = dbUrl
-    locations = arrayOf("filesystem:$migrationPath")
-    buildDir.mkdir()
+tasks.register<JavaExec>("flywayMigrate") {
+    description = "Build the isolated SQLite reference database from all migrations."
+    group = "jooq"
+    classpath = migrationRunner
+    mainClass.set("ReferenceDatabaseKt")
+    inputs.dir(migrationPath).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(referenceDb)
+    args(referenceDb.get().asFile.absolutePath, migrationPath.asFile.absolutePath)
 }
 
 group = "com.ghn"
@@ -72,6 +79,10 @@ dependencies {
     implementation(libs.flyway.core)
     implementation(libs.jooq)
 
+    migrationRunner(projects.server.jooqGenerator)
+    migrationRunner(libs.jdbc.sqlite)
+    migrationRunner(libs.flyway.core)
+
     jooqGenerator(libs.jdbc.sqlite)
     jooqGenerator(projects.server.jooqGenerator)
 
@@ -124,7 +135,7 @@ jooq {
                 logging = Logging.DEBUG
                 jdbc.apply {
                     driver = "org.sqlite.JDBC"
-                    url = dbUrl
+                    url = "jdbc:sqlite:${referenceDb.get().asFile}"
                 }
                 generator.apply {
                     name = "JooqGenerator"
@@ -222,7 +233,10 @@ tasks.getByName<JavaExec>("run") {
         properties["databaseUrl"] ?: environment["DATABASE_URL"]
             ?: "sqlite:${rootDir.resolve("gizmopoker.db")}"
     )
-    val localProperties = gradleLocalProperties(rootDir, providers)
-    val secret = localProperties.getProperty("SECRET_JWT", "")
-    environment("SECRET_JWT", secret ?: environment.getOrDefault("SECRET_JWT", ""))
+    val localSecret = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText.map { text ->
+            Properties().apply { text.reader().use { load(it) } }.getProperty("SECRET_JWT", "")
+        }
+    val secret = providers.environmentVariable("SECRET_JWT").orElse(localSecret)
+    environment("SECRET_JWT", secret.getOrElse(""))
 }
