@@ -1,8 +1,3 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     alias(libs.plugins.serialization)
     alias(libs.plugins.kotlinMultiplatform)
@@ -27,7 +22,10 @@ kotlin {
         }
 
         val commonMain by getting {
-            kotlin.srcDir(layout.buildDirectory.dir("generated-src/jooq/main"))
+            kotlin.srcDir(
+                files(layout.buildDirectory.dir("generated-src/jooq/main"))
+                    .builtBy(":server:generateSharedModels")
+            )
 
             languageSettings {
                 languageVersion = "2.2"
@@ -43,12 +41,4 @@ kotlin {
         val jvmMain by getting {
         }
     }
-}
-
-tasks.withType<KotlinCompile> {
-    dependsOn(
-        ":server:generateJooq",
-        ":server:movePojos"
-    )
-    inputs.dir(layout.buildDirectory.dir("generated-src/jooq/main"))
 }
