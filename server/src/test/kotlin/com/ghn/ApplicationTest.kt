@@ -48,12 +48,11 @@ class ApplicationTest {
     fun sessionRoundTripAfterRefresh() = testApplication {
         configureTestServer()
         val user = """{"username":"fixture","password":"fixture-password"}"""
-        suspend fun postJson(path: String, json: String, access: String? = null) =
-            client.post(path) {
-                contentType(ContentType.Application.Json)
-                access?.let { bearerAuth(it) }
-                setBody(json)
-            }
+        suspend fun postJson(path: String, json: String, access: String? = null) = client.post(path) {
+            contentType(ContentType.Application.Json)
+            access?.let { bearerAuth(it) }
+            setBody(json)
+        }
 
         assertEquals(HttpStatusCode.Created, postJson("/register", user).status)
         assertEquals(HttpStatusCode.Conflict, postJson("/register", user).status)

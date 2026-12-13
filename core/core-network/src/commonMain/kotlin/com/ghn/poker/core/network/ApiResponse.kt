@@ -28,29 +28,27 @@ sealed class ApiResponse<out T, out E> {
 
 suspend inline fun <reified T, reified E> HttpClient.safeRequest(
     block: HttpClient.() -> T,
-): ApiResponse<T, E> =
-    try {
-        val response = block()
-        ApiResponse.Success(response)
-    } catch (e: ClientRequestException) {
-        ApiResponse.Error.HttpError(e.response.status.value, e.errorBody())
-    } catch (e: ServerResponseException) {
-        ApiResponse.Error.HttpError(e.response.status.value, e.errorBody())
-    } catch (e: IOException) {
-        ApiResponse.Error.NetworkError
-    } catch (e: SerializationException) {
-        ApiResponse.Error.SerializationError
-    } catch (e: NoTransformationFoundException) {
-        Logger.e("ApiResponse", e)
-        ApiResponse.Error.SerializationError
-    }
+): ApiResponse<T, E> = try {
+    val response = block()
+    ApiResponse.Success(response)
+} catch (e: ClientRequestException) {
+    ApiResponse.Error.HttpError(e.response.status.value, e.errorBody())
+} catch (e: ServerResponseException) {
+    ApiResponse.Error.HttpError(e.response.status.value, e.errorBody())
+} catch (e: IOException) {
+    ApiResponse.Error.NetworkError
+} catch (e: SerializationException) {
+    ApiResponse.Error.SerializationError
+} catch (e: NoTransformationFoundException) {
+    Logger.e("ApiResponse", e)
+    ApiResponse.Error.SerializationError
+}
 
-suspend inline fun <reified E> ResponseException.errorBody(): E? =
-    try {
-        val error: E? = response.body()
-        error
-    } catch (e: NoTransformationFoundException) {
-        null
-    } catch (e: SerializationException) {
-        null
-    }
+suspend inline fun <reified E> ResponseException.errorBody(): E? = try {
+    val error: E? = response.body()
+    error
+} catch (e: NoTransformationFoundException) {
+    null
+} catch (e: SerializationException) {
+    null
+}

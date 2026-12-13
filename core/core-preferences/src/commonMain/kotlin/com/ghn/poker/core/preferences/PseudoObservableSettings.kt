@@ -7,7 +7,8 @@ import kotlin.reflect.KClass
 
 private class PseudoObservableSettings(
     private val delegate: Settings,
-) : ObservableSettings, Settings by delegate {
+) : ObservableSettings,
+    Settings by delegate {
 
     private val listenerMap = mutableMapOf<String, MutableSet<Listener<*>>>()
 
@@ -23,41 +24,29 @@ private class PseudoObservableSettings(
         }
     }
 
-    override fun addBooleanListener(key: String, defaultValue: Boolean, callback: (Boolean) -> Unit) =
-        createAndRegisterListener<Boolean>(key, callback)
+    override fun addBooleanListener(key: String, defaultValue: Boolean, callback: (Boolean) -> Unit) = createAndRegisterListener<Boolean>(key, callback)
 
-    override fun addBooleanOrNullListener(key: String, callback: (Boolean?) -> Unit) =
-        createAndRegisterListener<Boolean?>(key, callback)
+    override fun addBooleanOrNullListener(key: String, callback: (Boolean?) -> Unit) = createAndRegisterListener<Boolean?>(key, callback)
 
-    override fun addDoubleListener(key: String, defaultValue: Double, callback: (Double) -> Unit) =
-        createAndRegisterListener<Double>(key, callback)
+    override fun addDoubleListener(key: String, defaultValue: Double, callback: (Double) -> Unit) = createAndRegisterListener<Double>(key, callback)
 
-    override fun addDoubleOrNullListener(key: String, callback: (Double?) -> Unit) =
-        createAndRegisterListener<Double?>(key, callback)
+    override fun addDoubleOrNullListener(key: String, callback: (Double?) -> Unit) = createAndRegisterListener<Double?>(key, callback)
 
-    override fun addFloatListener(key: String, defaultValue: Float, callback: (Float) -> Unit) =
-        createAndRegisterListener<Float>(key, callback)
+    override fun addFloatListener(key: String, defaultValue: Float, callback: (Float) -> Unit) = createAndRegisterListener<Float>(key, callback)
 
-    override fun addFloatOrNullListener(key: String, callback: (Float?) -> Unit) =
-        createAndRegisterListener<Float?>(key, callback)
+    override fun addFloatOrNullListener(key: String, callback: (Float?) -> Unit) = createAndRegisterListener<Float?>(key, callback)
 
-    override fun addIntListener(key: String, defaultValue: Int, callback: (Int) -> Unit) =
-        createAndRegisterListener<Int>(key, callback)
+    override fun addIntListener(key: String, defaultValue: Int, callback: (Int) -> Unit) = createAndRegisterListener<Int>(key, callback)
 
-    override fun addIntOrNullListener(key: String, callback: (Int?) -> Unit) =
-        createAndRegisterListener<Int?>(key, callback)
+    override fun addIntOrNullListener(key: String, callback: (Int?) -> Unit) = createAndRegisterListener<Int?>(key, callback)
 
-    override fun addLongListener(key: String, defaultValue: Long, callback: (Long) -> Unit) =
-        createAndRegisterListener<Long>(key, callback)
+    override fun addLongListener(key: String, defaultValue: Long, callback: (Long) -> Unit) = createAndRegisterListener<Long>(key, callback)
 
-    override fun addLongOrNullListener(key: String, callback: (Long?) -> Unit) =
-        createAndRegisterListener<Long?>(key, callback)
+    override fun addLongOrNullListener(key: String, callback: (Long?) -> Unit) = createAndRegisterListener<Long?>(key, callback)
 
-    override fun addStringListener(key: String, defaultValue: String, callback: (String) -> Unit) =
-        createAndRegisterListener<String>(key, callback)
+    override fun addStringListener(key: String, defaultValue: String, callback: (String) -> Unit) = createAndRegisterListener<String>(key, callback)
 
-    override fun addStringOrNullListener(key: String, callback: (String?) -> Unit) =
-        createAndRegisterListener<String?>(key, callback)
+    override fun addStringOrNullListener(key: String, callback: (String?) -> Unit) = createAndRegisterListener<String?>(key, callback)
 
     override fun putString(key: String, value: String) {
         delegate.putString(key, value)

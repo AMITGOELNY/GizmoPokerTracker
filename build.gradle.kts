@@ -13,15 +13,16 @@ plugins {
     alias(libs.plugins.serialization) apply false
 }
 
+ktlint {
+    version.set("1.8.0")
+}
+
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "org.jetbrains.kotlinx.kover")
 
-    kover {}
-
-    // Optionally configure plugin
     configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
-        verbose.set(true)
+        version.set("1.8.0")
         outputToConsole.set(true)
 
         filter {
@@ -29,11 +30,3 @@ subprojects {
         }
     }
 }
-
-// tasks.register("clean", Delete::class) {
-//    delete(rootProject.layout.buildDirectory)
-// }
-
-// afterEvaluate {
-//    tasks["clean"].dependsOn(tasks.getByName("addKtlintFormatGitPreCommitHook"))
-// }

@@ -43,6 +43,7 @@ class CardScreenHoldEmViewModel(
     private suspend fun handleAction(action: CardScreenHoldEmAction) {
         when (action) {
             CardScreenHoldEmAction.Init -> distributeCards()
+
             CardScreenHoldEmAction.NewGame -> {
                 delay(500)
                 distributeCards()
@@ -71,6 +72,7 @@ class CardScreenHoldEmViewModel(
         playerCards.forEachIndexed { index, cards ->
             when (val result = fiveCardSimulatedEvaluationUseCase.getFiveCardRank(cards + boardCards)) {
                 is ApiResponse.Error -> {}
+
                 is ApiResponse.Success -> {
                     if (lowestRank > result.body) {
                         lowestRank = result.body

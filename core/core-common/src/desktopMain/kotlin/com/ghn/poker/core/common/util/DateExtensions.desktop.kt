@@ -10,8 +10,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-actual fun LocalDateTime.format(format: String): String? =
-    DateTimeFormatter.ofPattern(format).format(this.toJavaLocalDateTime())
+actual fun LocalDateTime.format(format: String): String? = DateTimeFormatter.ofPattern(format).format(this.toJavaLocalDateTime())
 
 actual fun LocalDate.format(format: String): String? {
     val datetime = LocalDateTime(this, LocalTime(0, 0, 0))

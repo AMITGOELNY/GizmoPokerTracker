@@ -17,8 +17,7 @@ interface PreferenceManager {
     fun <T : Comparable<T>> setPreference(preferenceKey: PreferenceKey, value: T, kClass: KClass<T>)
 }
 
-inline operator fun <reified T : Comparable<T>> PreferenceManager.get(key: String): T? =
-    getPreference(PreferenceKey(key), T::class)
+inline operator fun <reified T : Comparable<T>> PreferenceManager.get(key: String): T? = getPreference(PreferenceKey(key), T::class)
 
 inline operator fun <reified T : Comparable<T>> PreferenceManager.set(
     key: String,

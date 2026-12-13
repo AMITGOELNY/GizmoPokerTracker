@@ -43,6 +43,7 @@ class CardScreenViewModel(
     private suspend fun handleAction(action: CardScreenAction) {
         when (action) {
             CardScreenAction.Init -> distributeCards()
+
             CardScreenAction.NewGame -> {
                 delay(500)
                 distributeCards()
@@ -64,7 +65,9 @@ class CardScreenViewModel(
 
         playerCards.forEachIndexed { index, cards ->
             when (val result = fiveCardSimulatedEvaluationUseCase.getFiveCardRank(cards)) {
-                is ApiResponse.Error -> Unit // TODO
+                is ApiResponse.Error -> Unit
+
+                // TODO
                 is ApiResponse.Success -> {
                     if (result.body < winnerInfo.winningHandValue) {
                         Logger.d { "player: ${index + 1} has high hand" }

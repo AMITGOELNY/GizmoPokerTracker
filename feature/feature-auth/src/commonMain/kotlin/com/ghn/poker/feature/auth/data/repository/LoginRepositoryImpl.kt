@@ -11,6 +11,7 @@ class LoginRepositoryImpl(
     override suspend fun login(username: String, password: String): ApiResponse<Unit, Exception> {
         return when (val result = remoteDataSource.login(username, password)) {
             is ApiResponse.Error -> result
+
             is ApiResponse.Success -> {
                 Logger.d { "login success, tokens received: accessToken=${result.body.accessToken.take(20)}..., refreshToken=${result.body.refreshToken.take(20)}..." }
                 ApiResponse.Success(Unit)
@@ -21,6 +22,7 @@ class LoginRepositoryImpl(
     override suspend fun create(username: String, password: String): ApiResponse<Unit, Exception> {
         return when (val result = remoteDataSource.create(username, password)) {
             is ApiResponse.Error -> result
+
             is ApiResponse.Success -> {
                 Logger.d { "create success, tokens received: accessToken=${result.body.accessToken.take(20)}..., refreshToken=${result.body.refreshToken.take(20)}..." }
                 ApiResponse.Success(Unit)

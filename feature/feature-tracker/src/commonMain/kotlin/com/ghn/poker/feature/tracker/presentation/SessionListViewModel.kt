@@ -45,6 +45,7 @@ class SessionListViewModel(
         state.update { it.copy(sessions = LoadableDataState.Loading) }
         when (val sessions = useCase.getSessions()) {
             is ApiResponse.Error -> state.update { it.copy(sessions = LoadableDataState.Error) }
+
             is ApiResponse.Success -> state.update {
                 it.copy(
                     sessions = if (sessions.body.isNotEmpty()) {

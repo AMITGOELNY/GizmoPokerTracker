@@ -1,7 +1,7 @@
-import java.util.Properties
 import nu.studer.gradle.jooq.JooqGenerate
 import org.jooq.meta.jaxb.ForcedType
 import org.jooq.meta.jaxb.Logging
+import java.util.Properties
 
 plugins {
     kotlin("jvm")

@@ -16,8 +16,7 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-fun initKoin(appModule: () -> Module): KoinApplication =
-    startKoin { modules(clientModules(platformModule) + appModule()) }
+fun initKoin(appModule: () -> Module): KoinApplication = startKoin { modules(clientModules(platformModule) + appModule()) }
 
 internal fun clientModules(platform: Module): List<Module> = listOf(
     module {

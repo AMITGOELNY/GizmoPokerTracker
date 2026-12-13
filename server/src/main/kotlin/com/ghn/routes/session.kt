@@ -48,10 +48,12 @@ fun Routing.session() {
 
                     when (val response = sessionService.getUserSessionById(sessionId, userId)) {
                         is SessionResponse.Success -> call.respond(response.body)
+
                         is SessionResponse.Error.HttpError ->
                             call.respond(response.code, "Session not found for id: $sessionId")
 
                         SessionResponse.Error.NetworkError -> TODO()
+
                         SessionResponse.Error.SerializationError -> TODO()
                     }
                 }

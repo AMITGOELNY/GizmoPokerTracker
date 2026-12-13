@@ -1,10 +1,10 @@
 package com.ghn.poker.tracker.di
 
 import android.content.Context
-import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.ghn.poker.core.database.GizmoPokerDb
 import com.ghn.poker.core.preferences.DEFAULT_SETTINGS_NAME
 import com.ghn.poker.core.preferences.ENCRYPTED_SETTINGS_NAME
