@@ -30,8 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ghn.gizmodb.common.models.NewsCategory
 import com.ghn.poker.core.preferences.NewsPreferences
 import com.ghn.poker.core.ui.components.GizmoLoadingIndicator
 import com.ghn.poker.core.ui.components.Velvet.ControlSize
@@ -43,12 +45,19 @@ import com.ghn.poker.core.ui.components.Velvet.Mist
 import com.ghn.poker.core.ui.components.VelvetHeader
 import com.ghn.poker.core.ui.components.VelvetSectionTitle
 import com.ghn.poker.core.ui.components.VelvetSurface
+import com.ghn.poker.core.ui.preview.PHONE_HEIGHT
+import com.ghn.poker.core.ui.preview.PHONE_WIDTH
+import com.ghn.poker.core.ui.preview.PreviewDevices
+import com.ghn.poker.core.ui.preview.SurfacePreview
+import com.ghn.poker.feature.feed.domain.model.FeedItem
 import com.ghn.poker.feature.feed.presentation.FeedAction
 import com.ghn.poker.feature.feed.presentation.FeedState
 import com.ghn.poker.feature.feed.presentation.FeedViewModel
+import com.ghn.poker.feature.feed.presentation.FeedsContainer
 import com.ghn.poker.feature.feed.presentation.LoadableDataState
 import gizmopoker.core.core_resources.generated.resources.try_again
 import gizmopoker.feature.feature_feed.generated.resources.*
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -230,3 +239,60 @@ private fun NewsMessage(title: String, message: String, action: String, onClick:
         }
     }
 }
+
+private fun sampleFeed(): FeedsContainer {
+    fun story(title: String, day: Int, category: NewsCategory = NewsCategory.NEWS) = FeedItem(
+        link = "",
+        image = "",
+        title = title,
+        pubDate = LocalDate(2026, 7, day),
+        category = category,
+        site = if (category == NewsCategory.NEWS) "The Rail" else "Study Room"
+    )
+    return FeedsContainer(
+        items = listOf(
+            story("Final table set after a marathon night in Las Vegas", 18),
+            story("Miami hosts the summer championship", 18),
+            story("A first bracelet on the last hand of the night", 17),
+            story("A new tournament series brings deep stacks to the East Coast", 16),
+            story("Local qualifier takes the chip lead into day three", 16),
+            story("Big O draws a record field", 15),
+            story("Heads-up challenge ends in a split pot", 14),
+            story("Five hands that shaped the main event", 13),
+            story("Weekend schedule adds a second flight for the mystery bounty", 12)
+        ),
+        strategy = listOf(
+            story("When to check back top pair on a connected board", 17, NewsCategory.STRATEGY),
+            story("Sizing your river bet for thin value", 14, NewsCategory.STRATEGY)
+        )
+    )
+}
+
+@Composable
+private fun FeedPreview(state: FeedState, compact: Boolean = false) = SurfacePreview {
+    FeedScreenContent(state, compact, onAction = {}, onFeedItemClick = {})
+}
+
+@PreviewDevices
+@Composable
+private fun VisualFeedPreview() = FeedPreview(FeedState(feed = LoadableDataState.Loaded(sampleFeed())))
+
+@Preview(name = "Compact list", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun CompactFeedPreview() = FeedPreview(FeedState(feed = LoadableDataState.Loaded(sampleFeed())), compact = true)
+
+@Preview(name = "Strategy", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun StrategyFeedPreview() = FeedPreview(FeedState(tabIndex = 1, feed = LoadableDataState.Loaded(sampleFeed())))
+
+@Preview(name = "Loading", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun LoadingFeedPreview() = FeedPreview(FeedState())
+
+@Preview(name = "Empty", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EmptyFeedPreview() = FeedPreview(FeedState(feed = LoadableDataState.Empty))
+
+@Preview(name = "Error", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun ErrorFeedPreview() = FeedPreview(FeedState(feed = LoadableDataState.Error))

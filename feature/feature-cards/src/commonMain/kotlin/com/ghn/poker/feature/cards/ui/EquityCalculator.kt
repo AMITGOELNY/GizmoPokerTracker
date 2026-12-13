@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.sp
 import com.ghn.gizmodb.common.models.Card
 import com.ghn.gizmodb.common.models.CardSuit
 import com.ghn.poker.core.ui.components.Velvet
+import com.ghn.poker.core.ui.preview.PHONE_HEIGHT
+import com.ghn.poker.core.ui.preview.PHONE_WIDTH
+import com.ghn.poker.core.ui.preview.PreviewDevices
 import com.ghn.poker.core.ui.preview.SurfacePreview
 import com.ghn.poker.feature.cards.presentation.EquityCalculatorAction
 import com.ghn.poker.feature.cards.presentation.EquityCalculatorState
@@ -101,35 +104,75 @@ private fun EquityCalculatorContent(
     EquityCardPicker(state, onDispatch)
 }
 
-@Preview(name = "Equity • Empty", widthDp = 360, heightDp = 700)
-@Composable
-private fun EquityEmptyPreview() = EquityPreview(EquityCalculatorState())
+private fun sampleMatchup() = EquityCalculatorState(
+    heroCard = persistentListOf(Card(CardSuit.SPADES, "A", 14), Card(CardSuit.HEARTS, "A", 14)),
+    villainCard = persistentListOf(Card(CardSuit.CLUBS, "K", 13), Card(CardSuit.DIAMONDS, "K", 13))
+)
 
-@Preview(name = "Equity • River", widthDp = 320, heightDp = 560)
-@Composable
-private fun EquityRiverPreview() = EquityPreview(
-    EquityCalculatorState(
-        boardCards = persistentListOf(
-            Card(CardSuit.HEARTS, "10", 10),
-            Card(CardSuit.CLUBS, "7", 7),
-            Card(CardSuit.SPADES, "Q", 12),
-            Card(CardSuit.DIAMONDS, "4", 4),
-            Card(CardSuit.HEARTS, "K", 13)
-        ),
-        heroCard = persistentListOf(Card(CardSuit.SPADES, "A", 14), Card(CardSuit.HEARTS, "A", 14)),
-        villainCard = persistentListOf(Card(CardSuit.CLUBS, "K", 13), Card(CardSuit.DIAMONDS, "K", 13)),
-        results = HandResults.fromCounts(0, 50000, 0, boardComplete = true)
+private fun sampleFlop() = sampleMatchup().copy(
+    boardCards = persistentListOf(
+        Card(CardSuit.HEARTS, "10", 10),
+        Card(CardSuit.CLUBS, "7", 7),
+        Card(CardSuit.SPADES, "Q", 12),
+        null,
+        null
     )
 )
 
-@Preview(name = "Equity • Flop", widthDp = 390, heightDp = 740)
+@Preview(name = "Equity • Empty", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EquityEmptyPreview() = EquityPreview(EquityCalculatorState())
+
+@Preview(name = "Equity • Ready", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EquityReadyPreview() = EquityPreview(sampleMatchup())
+
+@Preview(name = "Equity • Calculating", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EquityCalculatingPreview() = EquityPreview(sampleFlop().copy(isCalculating = true))
+
+@PreviewDevices
+@Composable
+private fun EquityRiverPreview() {
+    val flop = sampleFlop()
+    EquityPreview(
+        flop.copy(
+            boardCards = flop.boardCards.set(3, Card(CardSuit.DIAMONDS, "4", 4)).set(4, Card(CardSuit.HEARTS, "K", 13)),
+            results = HandResults.fromCounts(0, 50000, 0, boardComplete = true)
+        )
+    )
+}
+
+@Preview(name = "Equity • Flop", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
 @Composable
 private fun EquityFlopPreview() = EquityPreview(
-    EquityCalculatorState(
-        boardCards = persistentListOf(Card(CardSuit.HEARTS, "10", 10), Card(CardSuit.CLUBS, "7", 7), Card(CardSuit.SPADES, "Q", 12), null, null),
-        heroCard = persistentListOf(Card(CardSuit.SPADES, "A", 14), Card(CardSuit.HEARTS, "A", 14)),
+    sampleFlop().copy(
         villainCard = persistentListOf(Card(CardSuit.CLUBS, "K", 13), Card(CardSuit.DIAMONDS, "J", 11)),
         results = HandResults.fromCounts(31640, 18210, 150, boardComplete = false)
+    )
+)
+
+@Preview(name = "Equity • Even odds", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EquityEvenPreview() = EquityPreview(
+    sampleMatchup().copy(
+        villainCard = persistentListOf(Card(CardSuit.CLUBS, "A", 14), Card(CardSuit.DIAMONDS, "A", 14)),
+        results = HandResults.fromCounts(1090, 1090, 47820, boardComplete = false)
+    )
+)
+
+@Preview(name = "Equity • Split pot", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EquitySplitPreview() = EquityPreview(
+    sampleMatchup().copy(
+        boardCards = persistentListOf(
+            Card(CardSuit.CLUBS, "5", 5),
+            Card(CardSuit.CLUBS, "6", 6),
+            Card(CardSuit.CLUBS, "7", 7),
+            Card(CardSuit.CLUBS, "8", 8),
+            Card(CardSuit.CLUBS, "9", 9)
+        ),
+        results = HandResults.fromCounts(0, 0, 50000, boardComplete = true)
     )
 )
 

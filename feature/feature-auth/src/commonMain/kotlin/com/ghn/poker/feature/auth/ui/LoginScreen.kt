@@ -66,8 +66,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ghn.poker.core.ui.preview.PHONE_HEIGHT
+import com.ghn.poker.core.ui.preview.PHONE_WIDTH
+import com.ghn.poker.core.ui.preview.PreviewDevices
 import com.ghn.poker.feature.auth.presentation.LoginAction
 import com.ghn.poker.feature.auth.presentation.LoginViewModel
 import gizmopoker.feature.feature_auth.generated.resources.Res
@@ -183,12 +187,13 @@ internal fun CredentialsForm(
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onSubmit: () -> Unit,
-    onSwitch: () -> Unit
+    onSwitch: () -> Unit,
+    initialMissing: Boolean = false
 ) {
     val focus = LocalFocusManager.current
     val enabled = ready && !loading
     var visible by remember { mutableStateOf(false) }
-    var missing by remember(username, password) { mutableStateOf(false) }
+    var missing by remember(username, password) { mutableStateOf(initialMissing) }
     fun submit() {
         if (!enabled) return
         missing = username.isBlank() || password.isEmpty()
@@ -329,3 +334,19 @@ internal fun CredentialsForm(
         }
     }
 }
+
+@PreviewDevices
+@Composable
+private fun LoginPreview() = AuthPreview()
+
+@Preview(name = "Loading", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun LoginLoadingPreview() = AuthPreview(form = FormPreviewState.LOADING)
+
+@Preview(name = "Missing password", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun LoginValidationPreview() = AuthPreview(form = FormPreviewState.MISSING_PASSWORD)
+
+@Preview(name = "Error", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun LoginErrorPreview() = AuthPreview(form = FormPreviewState.ERROR)

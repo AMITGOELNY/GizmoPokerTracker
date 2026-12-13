@@ -48,13 +48,19 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ghn.gizmodb.common.models.GameType
 import com.ghn.gizmodb.common.models.Venue
 import com.ghn.poker.core.ui.components.PrimaryButton
+import com.ghn.poker.core.ui.preview.PHONE_HEIGHT
+import com.ghn.poker.core.ui.preview.PHONE_WIDTH
+import com.ghn.poker.core.ui.preview.PreviewDevices
+import com.ghn.poker.core.ui.preview.SurfacePreview
 import com.ghn.poker.core.ui.theme.Dimens
 import com.ghn.poker.feature.tracker.presentation.SessionEntryAction
 import com.ghn.poker.feature.tracker.presentation.SessionEntryEffect
+import com.ghn.poker.feature.tracker.presentation.SessionEntryState
 import com.ghn.poker.feature.tracker.presentation.SessionEntryViewModel
 import gizmopoker.core.core_resources.generated.resources.confirm
 import gizmopoker.feature.feature_tracker.generated.resources.Res
@@ -76,28 +82,32 @@ fun SessionEntryScreen(
     onBackClick: () -> Unit,
     viewModel: SessionEntryViewModel = koinInject()
 ) {
-    var startAmount by remember { mutableStateOf("") }
-    var endAmount by remember { mutableStateOf("") }
-    var showDatePicker by remember { mutableStateOf(false) }
-    val state = viewModel.state.collectAsState().value
-    var dateTextField by remember { mutableStateOf(TextFieldValue()) }
-
-    LaunchedEffect(state.dateFormatted) {
-        dateTextField = TextFieldValue(state.dateFormatted)
-    }
-
-    LaunchedEffect(Unit) {
+    val state by viewModel.state.collectAsState()
+    LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 SessionEntryEffect.OnSessionCreated -> onBackClick()
             }
         }
     }
+    SessionEntryContent(state, onBackClick, viewModel::onDispatch)
+}
+
+@Composable
+private fun SessionEntryContent(
+    state: SessionEntryState,
+    onBackClick: () -> Unit,
+    onAction: (SessionEntryAction) -> Unit
+) {
+    // Retain intermediate input like "12." while the ViewModel holds the parsed amount.
+    var startAmount by remember { mutableStateOf(state.startAmount?.toString().orEmpty()) }
+    var endAmount by remember { mutableStateOf(state.endAmount?.toString().orEmpty()) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     if (showDatePicker) {
         SimpleDateRangePickerInDatePickerDialog(
             onDismiss = { showDatePicker = false },
-            onDateSelected = { viewModel.onDispatch(SessionEntryAction.UpdateDate(it)) }
+            onDateSelected = { onAction(SessionEntryAction.UpdateDate(it)) }
         )
     }
 
@@ -135,7 +145,7 @@ fun SessionEntryScreen(
         ) {
             InputRow(stringResource(Res.string.create_session_date)) {
                 ReadonlyTextField(
-                    value = dateTextField,
+                    value = TextFieldValue(state.dateFormatted),
                     onValueChange = { },
                     onClick = { showDatePicker = true },
                     label = {
@@ -146,27 +156,27 @@ fun SessionEntryScreen(
 
             InputRow(stringResource(Res.string.create_session_enter_amount)) {
                 TextEntryField(startAmount) { amount ->
-                    viewModel.onDispatch(SessionEntryAction.UpdateStartAmount(amount.toDoubleOrNull()))
+                    onAction(SessionEntryAction.UpdateStartAmount(amount.toDoubleOrNull()))
                     startAmount = amount
                 }
             }
 
             InputRow(stringResource(Res.string.create_session_end_amount)) {
                 TextEntryField(endAmount) { amount ->
-                    viewModel.onDispatch(SessionEntryAction.UpdateEndAmount(amount.toDoubleOrNull()))
+                    onAction(SessionEntryAction.UpdateEndAmount(amount.toDoubleOrNull()))
                     endAmount = amount
                 }
             }
 
             InputRow(stringResource(Res.string.create_session_game_type)) {
                 ExpandedDropDown(GameType.entries, state = state.gameType) {
-                    viewModel.onDispatch(SessionEntryAction.UpdateGameType(it))
+                    onAction(SessionEntryAction.UpdateGameType(it))
                 }
             }
 
             InputRow(stringResource(Res.string.create_session_location_type)) {
                 ExpandedDropDown(Venue.entries, state.venue) {
-                    viewModel.onDispatch(SessionEntryAction.UpdateVenue(it))
+                    onAction(SessionEntryAction.UpdateVenue(it))
                 }
             }
 
@@ -175,7 +185,7 @@ fun SessionEntryScreen(
                 buttonText = stringResource(Res.string.create_session_save),
                 isEnabled = !state.isCreatingSession,
                 showLoading = state.isCreatingSession,
-                onClick = { viewModel.onDispatch(SessionEntryAction.SaveSession) }
+                onClick = { onAction(SessionEntryAction.SaveSession) }
             )
         }
     }
@@ -229,7 +239,7 @@ private fun InputRow(
     content: @Composable () -> Unit
 ) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        Text(label, Modifier.padding(end = Dimens.grid_1_5), style = MaterialTheme.typography.titleMedium)
         content()
     }
 }
@@ -316,3 +326,29 @@ fun ReadonlyTextField(
         )
     }
 }
+
+private fun newSessionPreviewState() = SessionEntryState(date = Instant.parse("2026-07-18T00:00:00Z"))
+
+private fun sampleSessionEntry() = newSessionPreviewState().copy(
+    startAmount = 300.0,
+    endAmount = 517.25,
+    gameType = GameType.NO_LIMIT,
+    venue = Venue.MAGIC_CITY
+)
+
+@Composable
+private fun SessionEntryPreview(state: SessionEntryState) = SurfacePreview {
+    SessionEntryContent(state, onBackClick = {}, onAction = {})
+}
+
+@Preview(name = "New session", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun EmptySessionPreview() = SessionEntryPreview(newSessionPreviewState())
+
+@PreviewDevices
+@Composable
+private fun FilledSessionPreview() = SessionEntryPreview(sampleSessionEntry())
+
+@Preview(name = "Saving", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SavingSessionPreview() = SessionEntryPreview(sampleSessionEntry().copy(isCreatingSession = true))

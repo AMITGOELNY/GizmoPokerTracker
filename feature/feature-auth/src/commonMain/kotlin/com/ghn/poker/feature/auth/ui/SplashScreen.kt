@@ -35,11 +35,15 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.ghn.poker.core.ui.preview.PHONE_HEIGHT
+import com.ghn.poker.core.ui.preview.PHONE_WIDTH
+import com.ghn.poker.core.ui.preview.PreviewDevices
 import gizmopoker.core.core_resources.generated.resources.app_name
 import gizmopoker.core.core_resources.generated.resources.velvet_chip_base
 import gizmopoker.core.core_resources.generated.resources.velvet_chip_middle
@@ -279,3 +283,19 @@ private fun DrawScope.drawStar(x: Float, y: Float, radius: Float, color: Color) 
     }
     drawPath(star, color)
 }
+
+@Preview(name = "Chip entry", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SplashChipsPreview() = AuthPreview(frame = 400f)
+
+@PreviewDevices
+@Composable
+private fun SplashPreview() = AuthPreview(frame = LIFT_START.toFloat())
+
+@Preview(name = "Mid-lift", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SplashLiftPreview() = AuthPreview(frame = (LIFT_START + LIFT_END) / 2f)
+
+@Preview(name = "Form reveal", widthDp = PHONE_WIDTH, heightDp = PHONE_HEIGHT)
+@Composable
+private fun SplashRevealPreview() = AuthPreview(frame = LIFT_END.toFloat())
