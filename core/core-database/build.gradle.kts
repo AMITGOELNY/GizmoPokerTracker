@@ -18,14 +18,12 @@ kotlin {
             implementation(libs.ios.sqldelight.driver)
         }
 
-        val desktopTest by getting
-        desktopTest.dependencies {
+        getByName("desktopTest").dependencies {
             implementation(libs.kotlin.test.junit)
             implementation(libs.coroutines.test)
         }
 
-        val desktopMain by getting
-        desktopMain.dependencies {
+        getByName("desktopMain").dependencies {
             implementation(libs.jvm.sqldelight.driver)
         }
     }

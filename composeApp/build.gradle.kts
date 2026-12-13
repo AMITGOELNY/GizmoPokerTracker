@@ -16,7 +16,11 @@ kotlin {
 
     android {
         namespace = "com.ghn.poker.tracker.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.major.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdk.minor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources { enable = true }
         withHostTest {}
@@ -85,9 +89,7 @@ kotlin {
             }
         }
 
-        val desktopMain by getting
-        val desktopTest by getting
-        desktopTest.dependencies {
+        getByName("desktopTest").dependencies {
             implementation(libs.kotlin.test.junit)
             implementation(libs.ktor.client.mock)
             implementation(libs.multiplatform.settings.test)
@@ -157,7 +159,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
 
-        desktopMain.dependencies {
+        getByName("desktopMain").dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.jvm.sqldelight.driver)
             implementation(libs.ktor.client.okhttp)

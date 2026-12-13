@@ -21,7 +21,7 @@ kotlin {
             }
         }
 
-        val commonMain by getting {
+        commonMain {
             kotlin.srcDir(
                 files(layout.buildDirectory.dir("generated-src/jooq/main"))
                     .builtBy(":server:generateSharedModels")
@@ -31,9 +31,6 @@ kotlin {
                 api(libs.datetime)
                 implementation(libs.kotlinx.serialization.json)
             }
-        }
-
-        val jvmMain by getting {
         }
     }
 }

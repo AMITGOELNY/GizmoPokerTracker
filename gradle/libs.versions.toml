@@ -25,7 +25,8 @@ compose-plugin = "1.10.3"
 material3 = "1.9.0"
 
 android-minSdk = "26"
-android-compileSdk = "36"
+android-compileSdk-major = "37"
+android-compileSdk-minor = "2"
 android-targetSdk = "36"
 
 androidx-activityCompose = "1.12.1"

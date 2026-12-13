@@ -11,7 +11,11 @@ java {
 
 android {
     namespace = "com.ghn.poker.tracker"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.major.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdk.minor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "com.ghn.poker.tracker"

@@ -42,6 +42,9 @@ jobs:
           java-version: 21
           cache: gradle
 
+      - name: Install Android SDK 37.2
+        run: sdkmanager "platforms;android-37.2"
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -79,6 +82,9 @@ jobs:
           distribution: 'zulu'
           java-version: 21
           cache: gradle
+
+      - name: Install Android SDK 37.2
+        run: sdkmanager "platforms;android-37.2"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
