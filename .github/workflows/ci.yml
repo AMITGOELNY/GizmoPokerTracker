@@ -1,0 +1,66 @@
+name: CI
+
+# One dispatch per branch push. Internal PRs use the statuses on their head SHA.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'AMITGOELNY/GizmoPokerTracker' &&
+      github.ref_type == 'branch' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sync mirror and dispatch the exact GitHub commit
+        shell: bash
+        env:
+          GITEA_URL: ${{ vars.GITEA_URL }}
+          GITEA_REPO: ${{ vars.GITEA_REPO }}
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          WORKFLOW_REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          BUILD_MODE: ${{ github.ref == 'refs/heads/main' && 'full' || 'debug' }}
+        run: |
+          set -euo pipefail
+          : "${GITEA_TOKEN:?Missing GITEA_TOKEN}"
+          [[ "$GITEA_URL" == https://* && -n "$GITEA_REPO" && "$SHA" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Expected HTTPS GITEA_URL, GITEA_REPO and a full commit SHA"; exit 1
+          }
+          api="${GITEA_URL%/}/api/v1/repos/$GITEA_REPO"
+          request() {
+            curl --silent --show-error --max-time 15 --connect-timeout 5 \
+              -H "Authorization: token $GITEA_TOKEN" -H 'Content-Type: application/json' \
+              -o "$RUNNER_TEMP/gitea-response" -w '%{http_code}' "$@"
+          }
+
+          code=$(request -X POST "$api/mirror-sync")
+          [[ "$code" == 2?? ]] || { echo "Mirror sync returned HTTP $code"; exit 1; }
+
+          # Sync is asynchronous. The branch may advance while this job is queued.
+          for attempt in {1..24}; do
+            code=$(request "$api/git/commits/$SHA?stat=false&files=false&verification=false")
+            case "$code" in
+              200)
+                jq -e --arg sha "$SHA" '.sha == $sha' "$RUNNER_TEMP/gitea-response" >/dev/null || {
+                  echo "Mirror returned the wrong commit"; exit 1
+                }
+                break
+                ;;
+              404) sleep 5 ;;
+              *) echo "Commit lookup returned HTTP $code"; exit 1 ;;
+            esac
+          done
+          [[ "$code" == 200 ]] || { echo "Mirror never received $SHA"; exit 1; }
+
+          # Load the workflow from the pushed or manually selected branch.
+          # Gitea still checks out and verifies the exact SHA.
+          body=$(jq -n --arg ref "$WORKFLOW_REF" --arg sha "$SHA" --arg mode "$BUILD_MODE" \
+            '{ref:$ref, inputs:{github_sha:$sha, build_mode:$mode}}')
+          code=$(request --data "$body" "$api/actions/workflows/ci.yaml/dispatches")
+          [[ "$code" == 2?? ]] || { echo "Dispatch returned HTTP $code"; exit 1; }
+          echo "Dispatched $SHA. Check the six **gitea-ci/** statuses on the commit." >> "$GITHUB_STEP_SUMMARY"
