@@ -32,6 +32,7 @@ import kotlinx.serialization.json.Json
 import org.jooq.SQLDialect
 import org.jooq.impl.DSL
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.koin.dsl.module
 import org.koin.ksp.generated.module
@@ -41,6 +42,7 @@ import org.sqlite.javax.SQLiteConnectionPoolDataSource
 import kotlin.system.measureTimeMillis
 import io.kotest.matchers.ints.shouldBeGreaterThan as shouldBeGreaterThanInt
 
+@Tag("performance")
 @DisplayName("Evaluator Performance Tests")
 class EvaluatorPerformanceTest {
 
