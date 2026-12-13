@@ -1,4 +1,4 @@
-name: Dispatch Gitea Apple pilot
+name: Dispatch Apple CI to Gitea
 
 on:
   workflow_dispatch:
@@ -7,8 +7,7 @@ on:
   pull_request:
     branches: [main]
 
-# No checkout or GitHub write access. Only send reviewed main or the owner's
-# own in-repository PRs to the shared Mac. Forks keep normal GitHub CI.
+# Only trusted code may run on the shared Mac. No checkout or GitHub writes.
 permissions: {}
 
 jobs:
@@ -16,12 +15,11 @@ jobs:
     if: >-
       github.repository == 'AMITGOELNY/GizmoPokerTracker' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-       (vars.GITEA_APPLE_PILOT == 'true' &&
-        ((github.event_name == 'push' && !github.event.deleted) ||
-         (github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login == github.repository_owner &&
-          github.actor == github.repository_owner))))
+       (github.event_name == 'push' && !github.event.deleted) ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.actor == github.repository_owner))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,6 +29,7 @@ jobs:
           GITEA_URL: ${{ vars.GITEA_URL }}
           GITEA_REPO: ${{ vars.GITEA_REPO }}
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          WORKFLOW_REF: ${{ github.head_ref || 'main' }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BUILD_MODE: ${{ github.event_name == 'pull_request' && 'debug' || 'full' }}
         run: |
@@ -65,9 +64,10 @@ jobs:
           done
           [[ "$code" == 200 ]] || { echo "Mirror never received $SHA"; exit 1; }
 
-          # Load the workflow from main. Checkout inside Gitea is pinned to SHA.
-          body=$(jq -n --arg sha "$SHA" --arg mode "$BUILD_MODE" \
-            '{ref:"main", inputs:{github_sha:$sha, build_mode:$mode}}')
+          # Use the mirrored PR branch so workflow changes can run before merge.
+          # Gitea still checks out and verifies the exact SHA.
+          body=$(jq -n --arg ref "$WORKFLOW_REF" --arg sha "$SHA" --arg mode "$BUILD_MODE" \
+            '{ref:$ref, inputs:{github_sha:$sha, build_mode:$mode}}')
           code=$(request --data "$body" "$api/actions/workflows/apple.yaml/dispatches")
           [[ "$code" == 2?? ]] || { echo "Dispatch returned HTTP $code"; exit 1; }
           echo "Dispatched $BUILD_MODE for $SHA. Follow **gitea-ci/apple** for the build result." >> "$GITHUB_STEP_SUMMARY"

@@ -1,50 +1,47 @@
-# Apple CI pilot on Gitea
+# Apple CI on Gitea
 
-GitHub keeps running the full Apple job and all other checks. The pilot adds a
-separate `gitea-ci/apple` commit status. A green **Dispatch Gitea Apple pilot**
-job only confirms that Gitea accepted a request. Leave both pilot checks
-optional while comparing results.
+GitHub dispatches the iOS build to the Gitea Mac. Check **gitea-ci/apple**
+on the GitHub commit for the actual build result. **Dispatch Apple CI to Gitea**
+only confirms Gitea accepted the request. GitHub still builds all desktop
+installers, including the macOS DMG.
 
-## First run
+| GitHub event | Apple checks on Gitea |
+| --- | --- |
+| Push to `main` or manual run on `main` | Debug simulator framework, release device framework, unsigned simulator app and feature tests |
+| Owner-authored PR from this repository into `main`, triggered by the owner | Debug simulator framework, unsigned simulator app and feature tests |
+| Fork or other PR | No Apple job. The other GitHub checks still run. |
 
-1. Wait until the Gitea pull mirror has the merged `main` commit and
-   `.gitea/workflows/apple.yaml`. Confirm the Actions tab lists **Apple pilot**.
-2. Check the GitHub Actions variables `GITEA_URL` (HTTPS base URL) and
-   `GITEA_REPO` (owner/repository). The GitHub secret `GITEA_TOKEN` needs
-   permission to sync the mirror, read commits and dispatch workflows. On
-   Gitea, set the repository secret `GH_PAT` to a GitHub token with commit
-   status write access for this repository only. The status links to the
-   Gitea run, so the host and run URL will be visible on public commits.
-3. Have an Apple Silicon runner with the `macos-latest` label online. It needs
-   Xcode with an iOS simulator runtime, JDK 21, Python 3, Git, Node for
-   checkout, and the Android SDK at `ANDROID_HOME` or `~/Library/Android/sdk`.
-4. In GitHub Actions, select **Dispatch Gitea Apple pilot**, then **Run workflow**
-   on `main`. This manual run works with automatic dispatch disabled.
-5. Check the GitHub commit for `gitea-ci/apple`. It should go pending when
-   the runner starts, link to the Gitea job, then report its result. Verify
-   the checked-out SHA, both frameworks, the unsigned simulator app, and
-   the four feature suites (at least 75 tests total, no skips).
+The dispatcher requests a pull mirror sync and waits for the exact GitHub
+commit. Gitea loads `.gitea/workflows/apple.yaml` from the mirrored branch
+and checks out the requested SHA. For PRs this is the head commit, which
+can differ from GitHub's test merge. Keep manual dispatch and write access
+limited to trusted maintainers. The shared Mac executes the branch's code.
 
-## Automatic dispatch and rollback
+## Configuration
 
-Set the GitHub repository variable `GITEA_APPLE_PILOT` to `true` only after
-the manual run passes. Pushes to `main` run the full build. Owner-authored
-same-repository PRs targeting `main` and triggered by the owner run the debug
-build and simulator tests. Other PRs, including forks, use GitHub alone.
+- GitHub Actions variables `GITEA_URL` (HTTPS base URL) and `GITEA_REPO`
+  (owner/repository). The GitHub secret `GITEA_TOKEN` needs permission to
+  sync the mirror, read commits and dispatch workflows.
+- Enable Actions on the Gitea pull mirror. Set the repository secret `GH_PAT`
+  to a GitHub token with commit status write access for this repository only.
+  Status links expose the Gitea run URL on public commits.
+- Use an Apple Silicon runner with the `macos-latest` label, Xcode with an
+  iOS simulator runtime, JDK 21, Python 3, Git, Node for checkout and the
+  Android SDK at `ANDROID_HOME` or `~/Library/Android/sdk`.
 
-The dispatcher loads the Gitea workflow from `main`. The Mac checks out the
-exact PR head or push SHA and runs that commit's build scripts. Keep access
-to the shared runner and manual dispatch limited to trusted maintainers.
-A PR head can differ from the merge commit that GitHub tests.
+## Verification and retries
 
-Delete the variable or set it to `false` to stop new automatic dispatches.
-Cancel already queued builds in Gitea. A lost runner or interrupted callback
-can leave a pending status. Inspect the Gitea run before retrying the same
-commit. Avoid overlapping retries on one SHA because they share a status.
+Look for a pending status when the Mac starts, followed by a final result.
+Check the linked run for the expected SHA and four simulator suites (at
+least 75 tests total, no skips). If dispatch succeeded but the status is
+absent, check the Gitea queue and the initial status step. A disconnected
+runner or failed callback can leave a stale pending status.
 
-## Local checks
+Before retrying, check that the original job has stopped. Re-run the GitHub
+dispatch job for that commit, or use **Run workflow** on `main` to build the
+current default branch. Disable the dispatch workflow to pause new requests.
+There is no automatic fallback to a GitHub-hosted Apple job.
 
-On the Mac, run `bash .github/scripts/apple.sh debug` and then
+For local checks on the Mac run `bash .github/scripts/apple.sh debug`, then
 `bash .github/scripts/apple.sh tests`. Use `full` instead of `debug` to
-also link the device release framework. Lint both workflow directories with
-`actionlint .github/workflows/*.yml .gitea/workflows/apple.yaml`.
+include the device release framework.

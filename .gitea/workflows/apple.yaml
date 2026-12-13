@@ -1,4 +1,4 @@
-name: Apple pilot
+name: Apple CI
 
 on:
   workflow_dispatch:
