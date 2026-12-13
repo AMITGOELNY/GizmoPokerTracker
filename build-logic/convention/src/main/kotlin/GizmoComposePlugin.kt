@@ -1,5 +1,6 @@
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.compose.ComposeExtension
@@ -17,6 +18,7 @@ class GizmoComposePlugin : Plugin<Project> {
                 apply("org.jetbrains.kotlin.plugin.compose")
             }
 
+            val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
             val compose = extensions.getByType<ComposeExtension>()
 
             extensions.configure<KotlinMultiplatformExtension> {
@@ -29,19 +31,7 @@ class GizmoComposePlugin : Plugin<Project> {
 
                 sourceSets.named("commonMain") {
                     dependencies {
-                        implementation(compose.dependencies.runtime)
-                        implementation(compose.dependencies.foundation)
-                        implementation(compose.dependencies.material3)
-                        implementation(compose.dependencies.materialIconsExtended)
-                        implementation(compose.dependencies.animation)
-                        implementation(compose.dependencies.components.resources)
-                        implementation(compose.dependencies.components.uiToolingPreview)
-                    }
-                }
-
-                sourceSets.named("androidMain") {
-                    dependencies {
-                        implementation(compose.dependencies.uiTooling)
+                        implementation(libs.findBundle("compose-common").get())
                     }
                 }
 
