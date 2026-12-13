@@ -39,7 +39,6 @@ class GizmoKmpLibraryPlugin : Plugin<Project> {
                 jvm("desktop")
 
                 listOf(
-                    iosX64(),
                     iosArm64(),
                     iosSimulatorArm64()
                 ).forEach { iosTarget ->
