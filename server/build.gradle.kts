@@ -97,6 +97,15 @@ tasks.test {
     useJUnitPlatform { excludeTags("performance") }
 }
 
+// Timing budgets must run independently, without coverage instrumentation.
+kover {
+    currentProject {
+        instrumentation {
+            disabledForTestTasks.add("performanceTest")
+        }
+    }
+}
+
 tasks.register<Test>("performanceTest") {
     description = "Run the evaluator timing budget separately from correctness tests."
     group = "verification"

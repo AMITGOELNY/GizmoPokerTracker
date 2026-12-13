@@ -90,5 +90,5 @@ jobs:
             ~/.konan
           key: ${{ runner.os }}-v1-${{ hashFiles('*.versions.toml') }}
 
-      - name: Run ${{ matrix.module }} debug unit tests
-        run: ./gradlew :feature:${{ matrix.module }}:testDebugUnitTest
+      - name: Run ${{ matrix.module }} Android host tests
+        run: ./gradlew :feature:${{ matrix.module }}:testAndroidHostTest

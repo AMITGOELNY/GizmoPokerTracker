@@ -3,10 +3,6 @@ plugins {
     alias(libs.plugins.serialization)
 }
 
-android {
-    namespace = "com.ghn.poker.core.common"
-}
-
 kotlin {
     sourceSets {
         commonMain.dependencies {

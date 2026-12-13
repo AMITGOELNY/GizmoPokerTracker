@@ -3,10 +3,6 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
-android {
-    namespace = "com.ghn.poker.core.database"
-}
-
 kotlin {
     sourceSets {
         commonMain.dependencies {
