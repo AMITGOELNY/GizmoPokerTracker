@@ -30,7 +30,7 @@ androidx-material = "1.10.0"
 androidx-test-junit = "1.3.0"
 androidx-espresso-core = "3.7.0"
 
-coil = "3.3.0"
+coil = "3.7.0"
 koin = "4.2.2"
 kotlinxCoroutinesCore = "1.11.0"
 kotlinxSerializationJson = "1.13.0"
@@ -100,7 +100,7 @@ koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", ver
 koin-core-ktx = { module = "io.insert-koin:koin-core-ktx", version.ref = "koin" }
 koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin" }
 
-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version = "0.4.0" }
+collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version = "0.5.2" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.8.0" }
 kermit = { module = "co.touchlab:kermit", version = "2.2.1" }
