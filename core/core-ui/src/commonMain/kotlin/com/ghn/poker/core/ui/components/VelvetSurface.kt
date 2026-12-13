@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gizmopoker.core.core_resources.generated.resources.Res
@@ -61,7 +62,7 @@ fun VelvetSurface(centerGlow: Boolean = false, content: @Composable ColumnScope.
 }
 
 @Composable
-fun VelvetHeader(title: String) {
+fun VelvetHeader(title: String, maxFontSize: TextUnit = 34.sp) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -72,7 +73,7 @@ fun VelvetHeader(title: String) {
             Modifier.weight(1f).semantics { heading() },
             color = Velvet.Ivory,
             fontFamily = FontFamily.Serif,
-            autoSize = TextAutoSize.StepBased(17.sp, 34.sp),
+            autoSize = TextAutoSize.StepBased(17.sp, maxFontSize),
             maxLines = 1
         )
         Image(

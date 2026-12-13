@@ -72,7 +72,7 @@ private fun FeedScreenContent(
     onFeedItemClick: (String) -> Unit
 ) {
     VelvetSurface {
-        VelvetHeader(stringResource(Res.string.news_feed))
+        VelvetHeader(stringResource(Res.string.news_feed), maxFontSize = 28.sp)
         when (state.feed) {
             LoadableDataState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                 GizmoLoadingIndicator()
@@ -152,7 +152,7 @@ private fun NewsList(
                         Modifier.padding(start = 21.dp, top = 10.dp),
                         fontFamily = FontFamily.Serif,
                         color = Ivory,
-                        fontSize = 23.sp
+                        fontSize = 20.sp
                     )
                 }
             }

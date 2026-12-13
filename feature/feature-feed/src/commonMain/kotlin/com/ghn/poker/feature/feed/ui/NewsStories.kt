@@ -122,8 +122,8 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
                     Text(
                         story.title,
                         fontFamily = FontFamily.Serif,
-                        fontSize = 22.sp,
-                        lineHeight = 25.sp,
+                        fontSize = 20.sp,
+                        lineHeight = 23.sp,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         color = Ivory
@@ -149,24 +149,24 @@ internal fun FeaturedStories(stories: List<FeedItem>, onOpen: (String) -> Unit) 
 internal fun StoryRow(story: FeedItem, compact: Boolean, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(vertical = if (compact) 12.dp else 16.dp),
+            Modifier.fillMaxWidth().padding(vertical = if (compact) 10.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 StoryCredit(story)
                 Text(
                     story.title,
                     color = Ivory,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp,
                     maxLines = if (compact) 2 else 4,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (!compact) {
-                StoryPhoto(story.image, Modifier.size(92.dp, 82.dp).clip(RoundedCornerShape(14.dp)), featured = false)
+                StoryPhoto(story.image, Modifier.size(80.dp, 68.dp).clip(RoundedCornerShape(12.dp)), featured = false)
             }
         }
         HorizontalDivider(color = Hairline)
