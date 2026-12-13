@@ -37,6 +37,7 @@ include(":feature:feature-feed")
 include(":feature:feature-cards")
 
 // Existing modules
+include(":androidApp")
 include(":composeApp")
 include(":server")
 include(":server:jooq-generator")

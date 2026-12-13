@@ -1,5 +1,6 @@
 package com.ghn.poker.tracker
 
+import android.app.Application
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -9,10 +10,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.view.WindowCompat
 import com.ghn.poker.tracker.di.initKoin
 import com.ghn.poker.tracker.ui.App
 import org.koin.dsl.module
+
+class GizmoApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        initKoin { module { single<Context> { this@GizmoApplication } } }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,9 +35,6 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
 
-        initKoin(
-            appModule = { module { single<Context> { this@MainActivity.application } } },
-        )
         setContent {
             App()
         }
