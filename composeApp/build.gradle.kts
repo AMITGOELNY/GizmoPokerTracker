@@ -167,7 +167,7 @@ kotlin {
 
         iosMain.dependencies {
             implementation(libs.ios.sqldelight.driver)
-            implementation(libs.ktor.client.ios)
+            implementation(libs.ktor.client.darwin)
 
             // Export feature modules for iOS umbrella framework
             api(project(":core:core-common"))
