@@ -1,0 +1,73 @@
+name: Dispatch Gitea Apple pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# No checkout or GitHub write access. Only send reviewed main or the owner's
+# own in-repository PRs to the shared Mac. Forks keep normal GitHub CI.
+permissions: {}
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'AMITGOELNY/GizmoPokerTracker' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (vars.GITEA_APPLE_PILOT == 'true' &&
+        ((github.event_name == 'push' && !github.event.deleted) ||
+         (github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == github.repository_owner &&
+          github.actor == github.repository_owner))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sync mirror and dispatch the exact GitHub commit
+        shell: bash
+        env:
+          GITEA_URL: ${{ vars.GITEA_URL }}
+          GITEA_REPO: ${{ vars.GITEA_REPO }}
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BUILD_MODE: ${{ github.event_name == 'pull_request' && 'debug' || 'full' }}
+        run: |
+          set -euo pipefail
+          : "${GITEA_TOKEN:?Missing GITEA_TOKEN}"
+          [[ "$GITEA_URL" == https://* && -n "$GITEA_REPO" && "$SHA" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Expected HTTPS GITEA_URL, GITEA_REPO and a full commit SHA"; exit 1
+          }
+          api="${GITEA_URL%/}/api/v1/repos/$GITEA_REPO"
+          request() {
+            curl --silent --show-error --max-time 15 --connect-timeout 5 \
+              -H "Authorization: token $GITEA_TOKEN" -H 'Content-Type: application/json' \
+              -o "$RUNNER_TEMP/gitea-response" -w '%{http_code}' "$@"
+          }
+
+          code=$(request -X POST "$api/mirror-sync")
+          [[ "$code" == 2?? ]] || { echo "Mirror sync returned HTTP $code"; exit 1; }
+
+          # Sync is asynchronous. The branch may advance while this job is queued.
+          for attempt in {1..24}; do
+            code=$(request "$api/git/commits/$SHA?stat=false&files=false&verification=false")
+            case "$code" in
+              200)
+                jq -e --arg sha "$SHA" '.sha == $sha' "$RUNNER_TEMP/gitea-response" >/dev/null || {
+                  echo "Mirror returned the wrong commit"; exit 1
+                }
+                break
+                ;;
+              404) sleep 5 ;;
+              *) echo "Commit lookup returned HTTP $code"; exit 1 ;;
+            esac
+          done
+          [[ "$code" == 200 ]] || { echo "Mirror never received $SHA"; exit 1; }
+
+          # Load the workflow from main. Checkout inside Gitea is pinned to SHA.
+          body=$(jq -n --arg sha "$SHA" --arg mode "$BUILD_MODE" \
+            '{ref:"main", inputs:{github_sha:$sha, build_mode:$mode}}')
+          code=$(request --data "$body" "$api/actions/workflows/apple.yaml/dispatches")
+          [[ "$code" == 2?? ]] || { echo "Dispatch returned HTTP $code"; exit 1; }
+          echo "Dispatched $BUILD_MODE for $SHA. Follow **gitea-ci/apple** for the build result." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,75 @@
+name: Apple pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      github_sha:
+        description: GitHub commit to build and report on
+        required: true
+        type: string
+      build_mode:
+        description: debug for PRs, full for main
+        required: true
+        type: string
+
+jobs:
+  apple:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      SHA: ${{ inputs.github_sha }}
+      BUILD_MODE: ${{ inputs.build_mode }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+    steps:
+      - name: Validate dispatch and report pending
+        id: pending
+        shell: bash
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          : "${GH_PAT:?Missing GH_PAT}"
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$BUILD_MODE" =~ ^(debug|full)$ ]] || {
+            echo "Invalid commit SHA or build mode"; exit 1
+          }
+          curl -fsS --max-time 20 -o /dev/null \
+            -H "Authorization: Bearer $GH_PAT" -H 'Content-Type: application/json' \
+            "https://api.github.com/repos/AMITGOELNY/GizmoPokerTracker/statuses/$SHA" \
+            -d "{\"state\":\"pending\",\"context\":\"gitea-ci/apple\",\"target_url\":\"$RUN_URL\",\"description\":\"Apple $BUILD_MODE build running\"}"
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.github_sha }}
+          persist-credentials: false
+
+      - name: Verify commit and configure the Mac toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$SHA" ]] || { echo "Unexpected checkout"; exit 1; }
+          [[ "$(uname -m)" == arm64 ]] || { echo "Requires Apple Silicon"; exit 1; }
+          java_home=$(/usr/libexec/java_home -F -v 21)
+          echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk}" >> "$GITHUB_ENV"
+
+      - name: Build frameworks and unsigned simulator app
+        run: bash .github/scripts/apple.sh "$BUILD_MODE"
+      - name: Run feature tests in the simulator
+        run: bash .github/scripts/apple.sh tests
+
+      - name: Report Apple result to GitHub
+        if: ${{ always() && steps.pending.outcome == 'success' }}
+        shell: bash
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          RESULT: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          case "$RESULT" in
+            success|failure) state="$RESULT" ;;
+            *) state=error ;;
+          esac
+          curl -fsS --max-time 20 -o /dev/null \
+            -H "Authorization: Bearer $GH_PAT" -H 'Content-Type: application/json' \
+            "https://api.github.com/repos/AMITGOELNY/GizmoPokerTracker/statuses/$SHA" \
+            -d "{\"state\":\"$state\",\"context\":\"gitea-ci/apple\",\"target_url\":\"$RUN_URL\",\"description\":\"Apple $BUILD_MODE build: $state\"}"

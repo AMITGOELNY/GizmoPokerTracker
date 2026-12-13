@@ -55,17 +55,9 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Verify ARM simulator and device frameworks
-        run: |
-          xcodebuild -version
-          ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:linkReleaseFrameworkIosArm64
-          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+        run: bash .github/scripts/apple.sh full
       - name: Run feature tests in the simulator
-        run: |
-          ./gradlew :feature:feature-{auth,tracker,cards,feed}:iosSimulatorArm64Test
-          for suite in auth:19 tracker:20 cards:20 feed:16; do
-            python3 .github/scripts/check-tests.py "feature/feature-${suite%:*}/build/test-results/iosSimulatorArm64Test" "${suite#*:}"
-          done
+        run: bash .github/scripts/apple.sh tests
 
   packages:
     strategy:
