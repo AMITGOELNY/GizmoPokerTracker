@@ -3,10 +3,6 @@ plugins {
     alias(libs.plugins.mokkery)
 }
 
-android {
-    namespace = "com.ghn.poker.feature.feed"
-}
-
 compose.resources {
     publicResClass = true
     generateResClass = always

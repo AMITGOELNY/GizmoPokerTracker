@@ -2,10 +2,6 @@ plugins {
     id("gizmo.kmp.library")
 }
 
-android {
-    namespace = "com.ghn.poker.core.testing"
-}
-
 kotlin {
     sourceSets {
         commonMain.dependencies {

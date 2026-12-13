@@ -3,7 +3,7 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
 //    alias(libs.plugins.mokkery)
@@ -14,7 +14,13 @@ kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     applyDefaultHierarchyTemplate()
 
-    androidTarget()
+    android {
+        namespace = "com.ghn.poker.tracker.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        androidResources { enable = true }
+        withHostTest {}
+    }
 
     jvm("desktop")
 
@@ -184,18 +190,6 @@ kotlin {
             api(project(":feature:feature-feed"))
             api(project(":feature:feature-cards"))
         }
-    }
-}
-
-android {
-    namespace = "com.ghn.poker.tracker.shared"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
     }
 }
 

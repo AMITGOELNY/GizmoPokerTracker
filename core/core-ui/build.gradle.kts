@@ -3,10 +3,6 @@ plugins {
     id("gizmo.compose")
 }
 
-android {
-    namespace = "com.ghn.poker.core.ui"
-}
-
 compose.resources {
     publicResClass = true
     generateResClass = always

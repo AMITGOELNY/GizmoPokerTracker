@@ -1,3 +1,5 @@
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -15,7 +17,7 @@ class GizmoKmpLibraryPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply("org.jetbrains.kotlin.multiplatform")
-                apply("com.android.library")
+                apply("com.android.kotlin.multiplatform.library")
             }
 
             val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -23,7 +25,12 @@ class GizmoKmpLibraryPlugin : Plugin<Project> {
                 jvmToolchain(libs.findVersion("jdk").get().requiredVersion.toInt())
                 applyDefaultHierarchyTemplate()
 
-                androidTarget {
+                (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
+                    namespace = "com.ghn.poker." + target.name.replace('-', '.')
+                    compileSdk = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
+                    minSdk = libs.findVersion("android-minSdk").get().requiredVersion.toInt()
+                    androidResources { enable = true }
+                    withHostTest {}
                     compilerOptions {
                         jvmTarget.set(JvmTarget.JVM_21)
                     }
@@ -54,25 +61,6 @@ class GizmoKmpLibraryPlugin : Plugin<Project> {
                     freeCompilerArgs.add("-Xexplicit-backing-fields")
                 }
             }
-
-            extensions.configure<com.android.build.gradle.LibraryExtension> {
-                configureAndroid(this)
-            }
-        }
-    }
-}
-
-internal fun Project.configureAndroid(extension: com.android.build.gradle.LibraryExtension) {
-    extension.apply {
-        compileSdk = 36
-
-        defaultConfig {
-            minSdk = 26
-        }
-
-        compileOptions {
-            sourceCompatibility = org.gradle.api.JavaVersion.VERSION_21
-            targetCompatibility = org.gradle.api.JavaVersion.VERSION_21
         }
     }
 }

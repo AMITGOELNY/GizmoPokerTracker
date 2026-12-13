@@ -18,7 +18,7 @@ kotlin {
 
 dependencies {
     compileOnly(libs.plugins.kotlinMultiplatform.toDep())
-    compileOnly(libs.plugins.android.library.toDep())
+    compileOnly(libs.plugins.android.kmp.library.toDep())
     compileOnly(libs.plugins.android.application.toDep())
     compileOnly(libs.plugins.jetbrainsCompose.toDep())
     compileOnly(libs.plugins.compose.compiler.toDep())
@@ -42,10 +42,6 @@ gradlePlugin {
         register("feature") {
             id = "gizmo.feature"
             implementationClass = "GizmoFeaturePlugin"
-        }
-        register("androidLibrary") {
-            id = "gizmo.android.library"
-            implementationClass = "GizmoAndroidLibraryPlugin"
         }
     }
 }
