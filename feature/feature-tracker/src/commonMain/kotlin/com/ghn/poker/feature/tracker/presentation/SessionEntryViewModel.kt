@@ -54,7 +54,7 @@ class SessionEntryViewModel(
             is SessionEntryAction.UpdateDate -> state.update { it.copy(date = action.date) }
             is SessionEntryAction.UpdateStartAmount -> state.update { it.copy(startAmount = action.startAmount) }
             is SessionEntryAction.UpdateEndAmount -> state.update { it.copy(endAmount = action.endAmount) }
-            is SessionEntryAction.UpdateLocation -> TODO()
+            is SessionEntryAction.UpdateLocation -> state.update { it.copy(location = action.location) }
             is SessionEntryAction.UpdateGameType -> state.update { it.copy(gameType = action.gameType) }
             is SessionEntryAction.UpdateVenue -> state.update { it.copy(venue = action.venue) }
             SessionEntryAction.SaveSession -> saveSession()
