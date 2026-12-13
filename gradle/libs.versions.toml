@@ -31,7 +31,7 @@ androidx-test-junit = "1.3.0"
 androidx-espresso-core = "3.7.0"
 
 coil = "3.3.0"
-koin = "4.1.1"
+koin = "4.2.2"
 kotlinxCoroutinesCore = "1.11.0"
 kotlinxSerializationJson = "1.13.0"
 multiplatformSettings = "1.3.0"
@@ -44,7 +44,7 @@ mokkery = "3.7.0"
 mockk = "1.14.7"
 kotest = "6.0.7"
 
-ktor = "3.3.3"
+ktor = "3.6.2"
 
 # Server
 flyway = "11.19.0"
@@ -52,7 +52,7 @@ jdbc_sqlite = "3.43.2.2"
 jooq = "3.20.10"
 logbackVersion = "1.4.11"
 jetbrainsKotlinJvm = "1.9.0"
-rssparser = "6.1.1"
+rssparser = "6.2.0"
 skrapeit = "1.3.0-alpha.2"
 securityCryptoKtx = "1.1.0-alpha06"
 
@@ -115,7 +115,7 @@ webview-multiplatform = { module = "io.github.kevinnzou:compose-webview-multipla
 
 # Ktor
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
-ktor-client-ios = { module = "io.ktor:ktor-client-ios", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-wasm = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
 ktor-client-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }

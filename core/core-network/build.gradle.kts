@@ -17,7 +17,7 @@ kotlin {
         }
 
         iosMain.dependencies {
-            implementation(libs.ktor.client.ios)
+            implementation(libs.ktor.client.darwin)
         }
 
         getByName("desktopMain").dependencies {
