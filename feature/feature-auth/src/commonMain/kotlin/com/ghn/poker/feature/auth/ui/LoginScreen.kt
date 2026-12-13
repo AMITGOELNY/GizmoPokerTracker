@@ -123,7 +123,7 @@ fun LoginScreen(
 
 @Composable
 internal fun VelvetScreen(time: State<Float>, form: @Composable (Boolean) -> Unit) {
-    val ready by remember(time) { derivedStateOf { time.value >= LaunchEnd } }
+    val ready by remember(time) { derivedStateOf { time.value >= LAUNCH_END } }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         VelvetBackground()
         BoxWithConstraints(
@@ -149,7 +149,7 @@ internal fun VelvetScreen(time: State<Float>, form: @Composable (Boolean) -> Uni
                     modifier = Modifier.align(Alignment.Center).graphicsLayer {
                         val t = time.value
                         val enter = t.between(600, 960)
-                        val exit = t.between(LiftStart, LiftStart + 240)
+                        val exit = t.between(LIFT_START, LIFT_START + 240)
                         alpha = enter * (1 - exit)
                         translationY = offset.toPx() + (15 * (1 - enter.easeOut()) - 24 * exit).dp.toPx()
                     },
@@ -165,8 +165,8 @@ internal fun VelvetScreen(time: State<Float>, form: @Composable (Boolean) -> Uni
 }
 
 private fun Modifier.reveal(time: State<Float>, index: Int) = graphicsLayer {
-    val start = FormStart + index * RowStagger
-    val progress = time.value.between(start, start + RowDuration).easeOut()
+    val start = FORM_START + index * ROW_STAGGER
+    val progress = time.value.between(start, start + ROW_DURATION).easeOut()
     alpha = progress
     translationY = 55.dp.toPx() * (1 - progress)
 }

@@ -54,7 +54,9 @@ fun App(viewModel: MainViewModel) {
     LaunchedEffect(state.appState) {
         when (state.appState) {
             AppState.Init -> Unit
+
             AppState.LoggedIn -> navState.navigateAndClearBackStack(TrackerHome)
+
             AppState.LoggedOut -> {
                 // Keep the launch composition alive so the chips settle into the login header.
                 if (navState.currentDestination != Login) navState.navigateAndClearBackStack(Login)

@@ -14,7 +14,7 @@ fun SignUpScreen(
     onBackClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
-    val time = rememberUpdatedState(LaunchEnd)
+    val time = rememberUpdatedState(LAUNCH_END)
     VelvetScreen(time) { ready ->
         CredentialsForm(
             creating = true,

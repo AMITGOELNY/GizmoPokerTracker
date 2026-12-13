@@ -55,21 +55,21 @@ import kotlin.math.sin
 import gizmopoker.core.core_resources.generated.resources.Res as CoreRes
 
 internal val Champagne = Color(0xFFECC889)
-internal const val LiftStart = 1220
-internal const val LiftEnd = 2040
-internal const val FormStart = LiftEnd - 260
-internal const val RowStagger = 44
-internal const val RowDuration = 320
-internal const val LaunchEnd = FormStart + 5f * RowStagger + RowDuration
+internal const val LIFT_START = 1220
+internal const val LIFT_END = 2040
+internal const val FORM_START = LIFT_END - 260
+internal const val ROW_STAGGER = 44
+internal const val ROW_DURATION = 320
+internal const val LAUNCH_END = FORM_START + 5f * ROW_STAGGER + ROW_DURATION
 
 // Pause on the complete lockup until the session check resolves. On a warm return
 // from registration or sign-out we start at the final frame.
 @Composable
 internal fun rememberLaunchTime(launching: Boolean, onSplashFinished: () -> Unit): State<Float> {
-    val clock = remember { Animatable(if (launching) 0f else LaunchEnd) }
+    val clock = remember { Animatable(if (launching) 0f else LAUNCH_END) }
     val onFinished = rememberUpdatedState(onSplashFinished)
     LaunchedEffect(launching) {
-        val end = if (launching) LiftStart.toFloat() else LaunchEnd
+        val end = if (launching) LIFT_START.toFloat() else LAUNCH_END
         if (clock.value < end) {
             clock.animateTo(end, tween((end - clock.value).toInt(), easing = LinearEasing))
         }
@@ -87,7 +87,7 @@ internal fun Float.easeOut(): Float {
 
 // Zero velocity and acceleration at both ends, with no change of curve mid-lift.
 internal fun Float.liftProgress(): Float {
-    val u = between(LiftStart, LiftEnd).toDouble()
+    val u = between(LIFT_START, LIFT_END).toDouble()
     return (u * u * u * (10 + u * (6 * u - 15))).toFloat()
 }
 
@@ -159,15 +159,18 @@ internal fun VelvetHeader(time: State<Float>, viewportHeight: Dp, modifier: Modi
     val wordmark = imageResource(Res.drawable.velvet_wordmark)
     val name = stringResource(CoreRes.string.app_name)
     val entryTime = remember(time) {
-        derivedStateOf { time.value.coerceAtMost(LiftStart.toFloat()) }
+        derivedStateOf { time.value.coerceAtMost(LIFT_START.toFloat()) }
     }
     Box(modifier.semantics { contentDescription = name }) {
         Canvas(
             Modifier.fillMaxSize().graphicsLayer {
                 positionArtwork(
-                    viewportHeight, time.value.liftProgress(),
-                    splashOffset = -102f, headerY = 110f,
-                    splashScale = 1.11f, headerScale = .93f
+                    viewportHeight,
+                    time.value.liftProgress(),
+                    splashOffset = -102f,
+                    headerY = 110f,
+                    splashScale = 1.11f,
+                    headerScale = .93f
                 )
             }
         ) {
@@ -182,9 +185,12 @@ internal fun VelvetHeader(time: State<Float>, viewportHeight: Dp, modifier: Modi
                 val overshoot = reveal - 1f
                 val pop = 1f + 2.15f * overshoot * overshoot * overshoot + 1.15f * overshoot * overshoot
                 positionArtwork(
-                    viewportHeight, t.liftProgress(),
-                    splashOffset = 95 + 26 * (1 - reveal.easeOut()), headerY = 274f,
-                    splashScale = 1.22f * pop, headerScale = 1f
+                    viewportHeight,
+                    t.liftProgress(),
+                    splashOffset = 95 + 26 * (1 - reveal.easeOut()),
+                    headerY = 274f,
+                    splashScale = 1.22f * pop,
+                    headerScale = 1f
                 )
                 alpha = (2 * reveal).coerceAtMost(1f)
             }
