@@ -269,6 +269,7 @@ services:
     environment:
       - MOGGEDAI_ENV=prod
       - MOGGEDAI_API_URL=https://${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}
+      - MOGGEDAI_INTERNAL_API_URL=${MOGGEDAI_INTERNAL_API_URL-http://moggedai-api:8080}
       - HOSTNAME=0.0.0.0
       - PORT=3000
     labels:
