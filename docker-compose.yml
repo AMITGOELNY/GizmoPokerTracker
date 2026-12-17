@@ -224,6 +224,69 @@ services:
       - "traefik.http.routers.cookbook-service-https.tls.certresolver=letsencrypt"
       - "traefik.http.routers.cookbook-service-https.service=cookbook-service"
 
+  moggedai-api:
+    image: ${MOGGEDAI_API_IMAGE:-ghcr.io/amitgoelny/moggedai-api:latest}
+    pull_policy: ${PULL_POLICY:-always}
+    restart: ${RESTART_POLICY:-always}
+    logging: *default-logging
+    networks:
+      - dokploy-network
+    environment:
+      - MOGGEDAI_HOST=0.0.0.0
+      - MOGGEDAI_PORT=8080
+      - MOGGEDAI_DB_PATH=/app/data/moggedai.db
+      - MOGGEDAI_MEDIA_PATH=/app/data/media
+      - MOGGEDAI_PUBLIC_URL=https://${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}
+      - MOGGEDAI_PUBLISH_TOKEN=${MOGGEDAI_PUBLISH_TOKEN:-}
+      - MOGGEDAI_IMAGE_MAX_BYTES=${MOGGEDAI_IMAGE_MAX_BYTES:-10485760}
+      - MOGGEDAI_PREVIEW_MAX_BYTES=${MOGGEDAI_PREVIEW_MAX_BYTES:-67108864}
+    volumes:
+      - ${MOGGEDAI_DATA_DIR:-../files/moggedai-data}:/app/data
+    stop_grace_period: 30s
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLE:-true}"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.services.moggedai-api.loadbalancer.server.port=8080"
+      - "traefik.http.routers.moggedai-api-http.rule=Host(`${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}`) && (PathPrefix(`/v1/`) || PathPrefix(`/media/`))"
+      - "traefik.http.routers.moggedai-api-http.priority=200"
+      - "traefik.http.routers.moggedai-api-http.service=moggedai-api"
+      - "traefik.http.routers.moggedai-api-http.entrypoints=web"
+      - "traefik.http.routers.moggedai-api-http.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.moggedai-api-https.rule=Host(`${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}`) && (PathPrefix(`/v1/`) || PathPrefix(`/media/`))"
+      - "traefik.http.routers.moggedai-api-https.priority=200"
+      - "traefik.http.routers.moggedai-api-https.service=moggedai-api"
+      - "traefik.http.routers.moggedai-api-https.entrypoints=websecure"
+      - "traefik.http.routers.moggedai-api-https.tls=${TLS_ENABLE:-true}"
+      - "traefik.http.routers.moggedai-api-https.tls.certresolver=letsencrypt"
+
+  moggedai-web:
+    image: ${MOGGEDAI_WEB_IMAGE:-ghcr.io/amitgoelny/moggedai-web:latest}
+    pull_policy: ${PULL_POLICY:-always}
+    restart: ${RESTART_POLICY:-always}
+    logging: *default-logging
+    networks:
+      - dokploy-network
+    environment:
+      - MOGGEDAI_ENV=prod
+      - MOGGEDAI_API_URL=https://${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLE:-true}"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.services.moggedai-web.loadbalancer.server.port=3000"
+      - "traefik.http.routers.moggedai-web-http.rule=Host(`${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}`)"
+      - "traefik.http.routers.moggedai-web-http.priority=100"
+      - "traefik.http.routers.moggedai-web-http.service=moggedai-web"
+      - "traefik.http.routers.moggedai-web-http.entrypoints=web"
+      - "traefik.http.routers.moggedai-web-http.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.moggedai-web-https.rule=Host(`${MOGGEDAI_DOMAIN:-moggedai.gizmopoker.online}`)"
+      - "traefik.http.routers.moggedai-web-https.priority=100"
+      - "traefik.http.routers.moggedai-web-https.service=moggedai-web"
+      - "traefik.http.routers.moggedai-web-https.entrypoints=websecure"
+      - "traefik.http.routers.moggedai-web-https.tls=${TLS_ENABLE:-true}"
+      - "traefik.http.routers.moggedai-web-https.tls.certresolver=letsencrypt"
+
 networks:
   dokploy-network:
     external: true
